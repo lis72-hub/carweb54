@@ -400,6 +400,13 @@
             transition: opacity 0.5s ease, transform 0.5s ease;
         }
 
+        @media (prefers-reduced-motion: reduce) {
+            .phrase-slide, .phrase-slide.exit, .phrase-slide.active {
+                transition: none;
+                transform: none;
+            }
+        }
+
         .btn-pill-red {
             display: inline-flex;
             align-items: center;
@@ -760,6 +767,7 @@
         }
 
         .case-browser {
+            align-self: start;
             display: flex;
             flex-direction: column;
             min-width: 0;
@@ -805,26 +813,18 @@
         }
 
         .case-browser-media {
-            position: relative;
-            flex: 1 0 auto;
-            aspect-ratio: 1656 / 732;
-            background: #101216;
-        }
-
-        .case-browser-media video,
-        .case-browser-placeholder {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
+            min-width: 0;
         }
 
         .case-browser-media video {
             display: block;
-            object-fit: cover;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
         }
 
         .case-browser-placeholder {
+            aspect-ratio: 1656 / 732;
             display: grid;
             place-items: center;
             padding: 24px;
@@ -1665,7 +1665,7 @@
                             <a class="case-browser-address" href="https://ugleprom.com/#slide-1" target="_blank" rel="noopener" aria-label="Открыть ugleprom.com в новой вкладке">ugleprom.com &#8599;</a>
                         </div>
                         <div class="case-browser-media">
-                            <video src="ugleprom-edited.mp4" width="1656" height="732" preload="metadata" muted loop playsinline controls aria-label="Видео прокрутки сайта ugleprom.com"></video>
+                            <video src="../video-optimized/01.webm" width="930" height="480" preload="metadata" muted loop playsinline controls aria-label="Видео прокрутки сайта ugleprom.com"></video>
                         </div>
                     </div>
                 </div>
@@ -1823,7 +1823,7 @@
                     <a class="case-browser-address" href="https://aristokarat.ru" target="_blank" rel="noopener" aria-label="Открыть aristokarat.ru в новой вкладке">aristokarat.ru &#8599;</a>
                 </div>
                 <div class="case-browser-media">
-                    <video src="aristo-edited.mp4" width="1864" height="736" preload="metadata" muted loop playsinline controls aria-label="Видео прокрутки сайта Aristo"></video>
+                    <video src="../video-optimized/02.webm" width="930" height="480" preload="metadata" muted loop playsinline controls aria-label="Видео прокрутки сайта Aristo"></video>
                 </div>
             </div>
         </div>
@@ -1960,10 +1960,64 @@
 
                 <form class="contact-form" onsubmit="event.preventDefault(); alert('Спасибо! Заявка отправлена в CarWeb54.');">
                     <input type="text" class="form-input" placeholder="Ваше имя" required>
-                    <input type="tel" class="form-input" placeholder="+7 (___) ___-__-__" required>
+                    <input id="feedback-phone" name="phone" type="tel" class="form-input" inputmode="numeric" autocomplete="tel" aria-label="Ваш мобильный телефон" placeholder="+7 (9XX) XXX-XX-XX" title="Введите номер в формате +7 (9XX) XXX-XX-XX" pattern="\+7 \(9[0-9]{2}\) [0-9]{3}-[0-9]{2}-[0-9]{2}" required>
                     <input type="text" class="form-input" placeholder="Сфера бизнеса или ссылка на текущий сайт">
                     <button type="submit" class="btn-pill-neon">Получить расчёт проекта</button>
                 </form>
+                <script>
+                function initMobilePhone(phone) {
+                    const digits = text => text.replace(/\D/g, '');
+                    const national = text => digits(text).replace(/^[78]/, '');
+                    const allowed = text => !text || /^9\d{0,9}$/.test(text);
+                    function render(number, index) {
+                        phone.value = number ? '+7 (' + number.slice(0, 3) : '';
+                        if (number.length > 3) phone.value += ') ' + number.slice(3, 6);
+                        if (number.length > 6) phone.value += '-' + number.slice(6, 8);
+                        if (number.length > 8) phone.value += '-' + number.slice(8);
+                        const caret = number ? [4,5,6,7,10,11,12,14,15,17,18][index] : 0;
+                        phone.setSelectionRange(caret, caret);
+                    }
+                    // Work in national-digit offsets so separators never trap the caret.
+                    function edit(text, deletion = '') {
+                        const value = phone.value;
+                        const offset = pos => digits(value.slice(4, pos)).length;
+                        let start = offset(phone.selectionStart), end = offset(phone.selectionEnd);
+                        if (phone.selectionStart === phone.selectionEnd) {
+                            if (deletion === 'deleteContentBackward') start = Math.max(0, start - 1);
+                            if (deletion === 'deleteContentForward') end++;
+                        }
+                        const previous = digits(value.slice(4));
+                        const insert = start === 0 && end === previous.length ? national(text) : digits(text);
+                        if (text && (!insert || !/^[+\d\s()-]+$/.test(text))) return;
+                        const next = previous.slice(0, start) + insert + previous.slice(end);
+                        if (allowed(next)) render(next, start + insert.length);
+                    }
+                    phone.addEventListener('beforeinput', event => {
+                        if (!event.cancelable) return;
+                        if (event.inputType === 'insertText' && event.data != null) {
+                            event.preventDefault();
+                            if (/^\d+$/.test(event.data)) edit(event.data);
+                        } else if (/^deleteContent(Backward|Forward)$/.test(event.inputType)) {
+                            event.preventDefault();
+                            edit('', event.inputType);
+                        }
+                    });
+                    phone.addEventListener('paste', event => {
+                        if (!event.clipboardData) return;
+                        event.preventDefault();
+                        edit(event.clipboardData.getData('text'));
+                    });
+                    function normalize() {
+                        const raw = phone.value, number = national(raw);
+                        if (!/^[+\d\s()-]*$/.test(raw) || !allowed(number)) return render('', 0);
+                        const index = national(raw.slice(0, phone.selectionStart)).length;
+                        render(number, Math.min(number.length, index));
+                    }
+                    phone.addEventListener('input', normalize);
+                    phone.addEventListener('change', normalize);
+                    normalize();
+                }
+                </script>
             </div>
         </div>
     </section>
@@ -1991,7 +2045,7 @@
             <form class="audit-form">
                 <h2 id="audit-heading">Оставить заявку</h2>
                 <label>Адрес вашего сайта<input name="website" inputmode="url" autocomplete="url" placeholder="example.ru" required></label>
-                <label>Ваш телефон<input name="phone" type="tel" autocomplete="tel" placeholder="+7" required></label>
+                <label>Ваш телефон<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="+7 (9XX) XXX-XX-XX" title="Введите номер в формате +7 (9XX) XXX-XX-XX" pattern="\+7 \(9[0-9]{2}\) [0-9]{3}-[0-9]{2}-[0-9]{2}" required></label>
                 <label>Комментарий<textarea name="comment" rows="2" placeholder="На чём сделать главный акцент при проверке"></textarea></label>
                 <label class="audit-consent"><input type="checkbox" name="consent" required>Подтверждаю согласие на обработку персональных данных и принимаю условия политики конфиденциальности.</label>
                 <button type="submit" class="btn-pill-red">Запросить аудит</button>
@@ -2004,6 +2058,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             const menuTrigger = document.querySelector('.menu-trigger');
             const audit = document.querySelector('#audit');
+            document.querySelectorAll('#feedback-phone, #audit input[name="phone"]').forEach(initMobilePhone);
             const panel = audit.querySelector('.audit-panel');
             document.querySelector('#audit-open').onclick = () => audit.showModal();
             audit.querySelector('.audit-close').onclick = () => audit.close();
@@ -2076,13 +2131,22 @@
             let current = 0;
             let timer = null;
             let isVisible = true;
+            let requested = 0;
+            let exiting = false;
 
-            function switchSlide(next) {
-                if (next === current) return;
+            async function switchSlide(next) {
+                requested = next;
+                if (exiting || next === current) return;
+
+                exiting = true;
+                const prevSlide = slides[current];
+                prevSlide.classList.replace('active', 'exit');
+                await Promise.allSettled(prevSlide.getAnimations().map(animation => animation.finished));
+                prevSlide.classList.remove('exit');
+                next = requested;
 
                 const prevWord = words[current];
                 const nextWord = words[next];
-                const prevSlide = slides[current];
                 const nextSlide = slides[next];
 
                 prevWord.classList.remove('active');
@@ -2092,19 +2156,15 @@
                 nextWord.classList.remove('fading');
                 nextWord.classList.add('active');
 
-                prevSlide.classList.remove('active');
-                prevSlide.classList.add('exit');
-                setTimeout(() => prevSlide.classList.remove('exit'), 550);
-
-                nextSlide.classList.remove('exit');
                 nextSlide.classList.add('active');
 
                 current = next;
+                exiting = false;
             }
 
             function startLoop() {
                 if (timer) clearInterval(timer);
-                if (document.documentElement.classList.contains('readable')) return;
+                if (!isVisible || reducedMotion.matches || document.documentElement.classList.contains('readable')) return;
                 timer = setInterval(() => {
                     if (!isVisible) return;
                     switchSlide((current + 1) % words.length);
@@ -2142,7 +2202,6 @@
             const caseCopy = {
                 5: {
                     title: 'Косметологическая клиника',
-                    video: '05codeclin-edited.mp4',
                     url: 'https://codeclinic.ru',
                     description: 'Анализ и позиционирование. Управление трафиком. Создание доверительного профиля клиники.',
                     before: ['4%', 'Конверсия из просмотра в обращение.'],
@@ -2150,7 +2209,6 @@
                 },
                 6: {
                     title: 'Продажа и установка дверей',
-                    video: '06dveri-edited.mp4',
                     url: 'https://dverimarket26.ru',
                     description: 'Автоматизация и каталог. Визуальная упаковка. Настройка тарифа и магазина.',
                     before: ['0', 'Не было витрины и продаж на площадке.'],
@@ -2158,7 +2216,6 @@
                 },
                 7: {
                     title: 'Автосервис / Детейлинг',
-                    video: '07autolab-edited.mp4',
                     url: 'https://romanov-autolab.ru',
                     description: 'Задача: загрузить боксы работой в несезон.',
                     before: ['< 5', 'Обращений за аналогичный период.'],
@@ -2166,7 +2223,6 @@
                 },
                 8: {
                     title: 'Клининговая компания',
-                    video: '08aqavator-edited.mp4',
                     url: 'https://aquatoria78.ru',
                     description: 'Разработка сайта с нуля. Настройка Я-Директа. Запуск потока заявок.',
                     before: ['', 'Отсутствие сайта и рекламы в интернете.'],
@@ -2174,11 +2230,16 @@
                 },
                 9: {
                     title: 'Стоматологическая клиника',
-                    video: '09stomatol-edited.mp4',
                     url: 'https://splatchina.ru',
                     description: 'Сегментация аудитории и настройка продвижения. Масштабирование охвата.',
                     before: ['', 'Фокус на таргетированной рекламе.'],
                     after: ['', 'Привлекли целевых пациентов, снизив затраты в 3 раза.']
+                },
+                10: {
+                    title: 'Выкуп и импорт автомобилей',
+                    description: 'Собрали мобильный лэндинг с расчётом стоимости по фото и отправкой в мессенджер.',
+                    before: ['1 850 ₽', 'Цена обращения из Директа'],
+                    after: ['620 ₽', 'Снизили стоимость лида в 3 раза']
                 }
             };
             for (let number = 2; number <= 11; number += 1) {
@@ -2197,17 +2258,21 @@
                     card.querySelector(`.${side} .metric-desc`).textContent = label?.nextSibling?.textContent.trim() || 'Данные не указаны';
                 }
                 const copy = caseCopy[number];
+                if (number >= 5 && number <= 10) {
+                    const video = document.createElement('video');
+                    video.width = [1128, 1022, 1032, 982, 930, 982][number - 5];
+                    video.height = 480;
+                    video.muted = video.defaultMuted = true;
+                    video.controls = video.loop = video.playsInline = true;
+                    video.preload = 'metadata';
+                    video.setAttribute('aria-label', `Видео проекта: ${copy?.title || `кейс ${number}`}`);
+                    video.src = `../video-optimized/${String(number).padStart(2, '0')}.webm`;
+                    row.querySelector('.case-browser-placeholder').replaceWith(video);
+                }
                 if (copy) {
                     card.querySelector('h3').textContent = copy.title;
                     description.textContent = copy.description;
-                    if (copy.video) {
-                        const video = document.createElement('video');
-                        video.muted = video.defaultMuted = true;
-                        video.controls = video.loop = video.playsInline = true;
-                        video.preload = 'metadata';
-                        video.setAttribute('aria-label', `Видео проекта: ${copy.title}`);
-                        video.src = copy.video;
-                        row.querySelector('.case-browser-placeholder').replaceWith(video);
+                    if (copy.url) {
                         const link = document.createElement('a');
                         link.className = 'case-browser-address';
                         link.href = copy.url;
@@ -2304,20 +2369,53 @@
                     caseCards.forEach(card => {
                         card.hidden = filter !== 'all' && card.dataset.category !== filter;
                     });
+                    syncCaseVideos();
                 });
             });
 
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-            const caseVideoObserver = new IntersectionObserver(entries => {
-                entries.forEach(({ target, isIntersecting }) => {
-                    if (!isIntersecting) {
-                        target.pause();
-                } else if (!reducedMotion.matches && !document.documentElement.classList.contains('readable')) {
-                        target.play().catch(() => {});
-                    }
+            reducedMotion.addEventListener('change', startLoop);
+            const caseVideos = Array.from(casesGrid.querySelectorAll('.case-browser video'));
+            let activeVideo, playbackAttempted = false;
+            function syncCaseVideos(preferenceChanged = false) {
+                const middle = window.innerHeight / 2;
+                const next = caseVideos.find(video => {
+                    const rect = video.getBoundingClientRect();
+                    return rect.top <= middle && rect.bottom >= middle && rect.height > 0 &&
+                        rect.right > 0 && rect.left < document.documentElement.clientWidth;
                 });
-            });
-            casesGrid.querySelectorAll('.case-browser video').forEach(video => caseVideoObserver.observe(video));
+                if (activeVideo !== next) playbackAttempted = false;
+                activeVideo = next;
+                const allowAuto = !reducedMotion.matches && !document.documentElement.classList.contains('readable');
+                for (const video of caseVideos) {
+                    if (video.paused) continue;
+                    if (video !== activeVideo || document.hidden || (preferenceChanged === true && !allowAuto)) {
+                        if (video === activeVideo) playbackAttempted = false;
+                        video.pause();
+                    } else playbackAttempted = true;
+                }
+                // Attempt only once per selection, even if the user pauses or autoplay is denied.
+                if (activeVideo && !document.hidden && allowAuto && !playbackAttempted) {
+                    playbackAttempted = true;
+                    activeVideo.play().catch(() => {});
+                }
+            }
+            caseVideos.forEach(video => video.addEventListener('play', () => syncCaseVideos()));
+            document.addEventListener('visibilitychange', () => syncCaseVideos());
+            reducedMotion.addEventListener('change', () => syncCaseVideos(true));
+            let midpointObserver;
+            function observeMidpoint() {
+                midpointObserver?.disconnect();
+                const inset = Math.floor(window.innerHeight / 2);
+                midpointObserver = new IntersectionObserver(() => syncCaseVideos(), {
+                    rootMargin: `-${inset}px 0px -${inset}px 0px`
+                });
+                caseVideos.forEach(video => midpointObserver.observe(video));
+                syncCaseVideos();
+            }
+            window.addEventListener('scroll', () => syncCaseVideos(), { passive: true });
+            window.addEventListener('resize', observeMidpoint);
+            observeMidpoint();
             const modeButton = document.querySelector('.eye-btn');
             function showMode(enabled) {
                 modeButton.setAttribute('aria-pressed', String(enabled));
@@ -2329,10 +2427,7 @@
                 showMode(enabled);
                 try { localStorage.setItem('carweb54-readable', enabled ? '1' : '0'); } catch {}
                 if (isVisible) startLoop();
-                casesGrid.querySelectorAll('video').forEach(video => {
-                    if (enabled) video.pause();
-                    else { caseVideoObserver.unobserve(video); caseVideoObserver.observe(video); }
-                });
+                syncCaseVideos(true);
             });
         });
     </script>
