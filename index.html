@@ -2321,6 +2321,7 @@
 </style>
 <style>
 #pricing-story{margin-top:clamp(24px,4vw,48px);padding:clamp(18px,4vw,36px);background:white;border:1px solid #dce6eb;border-radius:24px;color:#172634}
+#priceModal .modal-title{font-family:inherit;font-size:clamp(18px,2vw,20px);font-weight:500;line-height:1.15;letter-spacing:-.02em;text-transform:uppercase}
 @media(max-width:1024px){
  #pricing .pricing-grid{grid-template-columns:minmax(0,1fr);gap:18px}
  #pricing .price-card{min-width:0;padding:24px clamp(16px,5vw,32px)}
@@ -2667,8 +2668,9 @@
  #audit{max-height:calc(100dvh - 12px);overflow-y:auto}
  #audit .audit-form{padding:12px 16px max(12px,env(safe-area-inset-bottom));gap:6px}
  #audit .audit-search-detail,#audit .audit-growth-detail{display:none}
- #audit .audit-panel{min-height:0;height:auto;padding:14px 44px 12px 16px;gap:8px}
- #audit .audit-panel .audit-stars{margin:0;gap:4px}
+ #audit .audit-form .audit-demo-note,#audit .audit-form small[role=status]:has(>.audit-demo-note:only-child){display:none}
+ #audit .audit-panel{min-height:0;height:auto;padding:30px 44px 28px 16px;gap:24px}
+ #audit .audit-panel .audit-stars{margin:0;gap:10px}
  #audit .audit-panel .audit-stars li{margin-block:0}
  html,body{width:100%;max-width:100%;margin-inline:0;overflow-x:hidden;overscroll-behavior-x:none}
  #hero.hero-screen{width:100%;max-width:100%;min-width:0;margin-inline:0;left:auto;right:auto;height:100svh;overflow-x:clip}
@@ -2726,6 +2728,18 @@
     background: #e53935;
     flex-shrink: 0;
   }
+  #real-dialogues .faq-sheet::before,#real-dialogues .faq-sheet::after{content:none}
+  #real-dialogues .faq-client-box,#real-dialogues .faq-answer-content{box-sizing:border-box;height:auto;padding:clamp(16px,3vw,26px);border-radius:12px;overflow-wrap:anywhere}
+  #real-dialogues .faq-client-box{background:#dff5f6;border:0;color:#173940}
+  #real-dialogues .faq-client-box span{color:#24535c}
+  #real-dialogues .faq-answer-content{margin-top:12px;background:#fafcfd;color:#283742}
+  #real-dialogues .faq-answer-content :is(h3,p,li,strong){color:inherit}
+  #real-dialogues .faq-answer-content .faq-highlight{color:#006773}
+  #real-dialogues .faq-client-box::before,#real-dialogues .faq-answer-content::before{display:table;margin-bottom:10px;padding:3px 9px;border-radius:4px;color:white;font:700 12px/1.4 system-ui;letter-spacing:.08em}
+  #real-dialogues .faq-client-box::before{content:'ВОПРОС';background:#24535c}
+  #real-dialogues .faq-answer-content::before{content:'ОТВЕТ';background:#374959}
+  #real-dialogues .faq-sheet :is(.faq-client-box,.faq-answer-content,.faq-answer-content p,.faq-answer-content li,.faq-answer-content strong,.faq-answer-content .faq-highlight){font-size:1rem;font-weight:400;line-height:1.5}
+  #real-dialogues .faq-sheet :is(.faq-client-box span,.faq-answer-content h3){display:block;font-size:1.125rem;font-weight:700;line-height:1.3;letter-spacing:normal;margin:0 0 .5rem}
   .faq-title {
     margin: 0;
     font-size: calc((32px) * var(--desktop-content-type-scale, 1));
@@ -4109,7 +4123,6 @@
     </div>
 
     <div class="faq-client-box">
-      <span>Запрос клиента:</span>
       <div id="faq-sheetQuote"></div>
     </div>
 
@@ -4131,7 +4144,6 @@
       tag: "КЕЙС #01 / КУРСЫ АНГЛИЙСКОГО ЯЗЫКА",
       quote: "«Скажите, пожалуйста, какая стоимость продвижения услуг и от чего она зависит? У меня есть сайт курсов английского».",
       html: `
-        <h3>Ответ CARWEB54:</h3>
         <p>Итоговый бюджет формируется исходя из трёх ключевых параметров вашего проекта:</p>
         <ul>
           <li><strong>Текущее состояние сайта:</strong> насколько страница готова принимать трафик и конвертировать посетителей в заявки.</li>
@@ -5302,7 +5314,7 @@
                 <label>Комментарий<textarea name="comment" rows="2" placeholder="На чём сделать главный акцент при проверке"></textarea></label>
                 <label class="audit-consent"><input type="checkbox" name="consent" required>Подтверждаю согласие на обработку персональных данных и принимаю условия политики конфиденциальности.</label>
                 <button type="submit" class="btn-pill-red">Запросить аудит</button>
-                <small role="status">Демонстрационная форма. Отправка заявки пока не подключена.</small>
+                <small role="status"><span class="audit-demo-note">Демонстрационная форма. Отправка заявки пока не подключена.</span></small>
             </form>
         </div>
     </dialog>
