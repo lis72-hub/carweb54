@@ -2666,9 +2666,21 @@
 @media(max-width:700px){
  #audit{max-height:calc(100dvh - 12px);overflow-y:auto}
  #audit .audit-form{padding:12px 16px max(12px,env(safe-area-inset-bottom));gap:6px}
- #audit .audit-search-detail{display:none}
+ #audit .audit-search-detail,#audit .audit-growth-detail{display:none}
+ #audit .audit-panel{min-height:0;height:auto;padding:14px 44px 12px 16px;gap:8px}
+ #audit .audit-panel .audit-stars{margin:0;gap:4px}
+ #audit .audit-panel .audit-stars li{margin-block:0}
+ html,body{width:100%;max-width:100%;margin-inline:0;overflow-x:hidden;overscroll-behavior-x:none}
+ #hero.hero-screen{width:100%;max-width:100%;min-width:0;margin-inline:0;left:auto;right:auto;height:100svh;overflow-x:clip}
+ body > section, #cw-light-zone, #real-dialogues, #reviews, #contacts{min-width:0;max-width:100%;box-sizing:border-box;overflow-x:clip}
+ #hero .studio-subtitle{position:relative;top:-6px}
+ #hero .hero-bottom{position:relative;top:-16px}
+ #audit .audit-form label{font-weight:400}
+ #audit #audit-heading{display:none}
+ #priceModal.modal-overlay{align-items:center;justify-content:center;padding:12px}
+ #priceModal .modal-window{max-height:min(90dvh,calc(100dvh - 24px));border-radius:20px}
  #audit .audit-stars li:is(:first-child,:nth-child(3)){scale:1.07;transform-origin:right center}
- #audit .audit-panel>strong{margin-block:calc(2cm - 8px) 8px;translate:0 -0.5cm}
+ #audit .audit-panel>strong{margin-block:4px 0;translate:none;font-family:inherit;font-size:clamp(18px,5vw,20px);font-weight:400;letter-spacing:.01em;text-transform:uppercase;line-height:1.25}
  #audit .audit-form label{gap:2px}
  #audit .audit-form h2{margin-block:0 2px}
  #audit .audit-form :is(input:not([type=checkbox]),textarea){padding:6px 10px;font-size:calc((16px) * var(--desktop-content-type-scale, 1));line-height:1.25}
@@ -2676,7 +2688,7 @@
  #audit .audit-form button[type=submit]{padding-block:9px;min-height:44px}
 }
 @media(max-width:700px) and (max-height:740px){
- #audit .audit-panel>strong{margin-block:8px 0;position:relative;top:8px}
+ #audit .audit-panel>strong{margin-block:0}
 }
 </style>
 <style>#real-dialogues{padding:clamp(48px,6vw,90px) 20px;background:#101318;color:#f5f7fa}.faq-section {
@@ -5173,7 +5185,7 @@
   </div>
 
   <!-- Правая колонка: Свяжитесь с нами -->
-  <div class="cw-form-box">
+  <div class="cw-form-box" id="contact-request" style="scroll-margin-top:80px">
     <style>
       #contacts .cw-form-box {position:relative}
       @media(prefers-reduced-motion:no-preference){
@@ -5279,7 +5291,7 @@
                     <li>Проанализируем ваш ресурс</li>
                     <li>Комплексный SEO-разбор</li>
                     <li>Проверка трафика и объявлений</li>
-                    <li>Найдём точки роста и скрытые ошибки</li>
+                    <li class="audit-growth-detail">Найдём точки роста и скрытые ошибки</li>
                     <li class="audit-search-detail">Видимость в поиске, качество текстов</li>
                 </ul>
                 <strong>Диагностика<br>вашего проекта</strong></aside>
@@ -5455,7 +5467,14 @@
             drawer.addEventListener('keydown', event => { if (event.key === 'Escape') drawer.close(); });
             drawer.addEventListener('close', () => setMenu(false));
             drawer.querySelector('.drawer-close').onclick = () => drawer.close();
-            drawer.querySelector('.drawer-contact').onclick = () => { drawer.close(); location.hash = 'contacts'; document.getElementById('contacts').scrollIntoView(); };
+            const mobileContacts = matchMedia('(max-width:700px)');
+            function syncContactLinks() {
+                document.querySelectorAll('a[href="#contacts"],a[href="#contact-request"]').forEach(link => { link.hash = mobileContacts.matches ? 'contact-request' : 'contacts'; });
+            }
+            window.addEventListener('load', syncContactLinks);
+            mobileContacts.addEventListener('change', syncContactLinks);
+            syncContactLinks();
+            drawer.querySelector('.drawer-contact').onclick = () => { drawer.close(); const id = mobileContacts.matches ? 'contact-request' : 'contacts'; location.hash = id; document.getElementById(id).scrollIntoView(); };
             drawer.addEventListener('click', event => {
                 if (event.target.closest('a') || event.clientX >= drawer.getBoundingClientRect().right) drawer.close();
             });
@@ -6407,6 +6426,8 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 <script>(()=>{const v=document.querySelector('#mainVideo'),w=document.querySelector('#creditsBox'),t=document.querySelector('#creditsTrack'),rows=[...t.children],m=matchMedia('(min-width:701px)');let raf;function draw(){cancelAnimationFrame(raf);const sec=v.currentTime,d=v.duration||73;t.style.transform=`translate3d(0,${-Math.min(1,sec/d)*Math.max(0,t.scrollHeight-w.clientHeight)}px,0)`;for(const r of rows)r.classList.toggle('is-active',sec>=+r.dataset.start*d/73&&sec<+r.dataset.end*d/73);if(!v.paused&&!v.ended)raf=requestAnimationFrame(draw)}for(const e of ['play','pause','seeked','timeupdate','loadedmetadata','ended'])v.addEventListener(e,draw);m.addEventListener('change',()=>{if(!m.matches)v.pause();else document.querySelector('#pricing-story audio').pause();draw()});new ResizeObserver(draw).observe(w);draw()})();</script><script>
+// Route mobile contact links, including links created after page load.
+ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href="#contacts"],a[href$="#contacts"]');if(!a||a.origin!==location.origin||a.pathname!==location.pathname||!matchMedia('(max-width:700px)').matches)return;const form=document.querySelector('#contacts .cw-form-box');if(!form)return;e.preventDefault();document.querySelectorAll('dialog[open]').forEach(d=>d.close());history.replaceState(null,'','#contact-request');requestAnimationFrame(()=>form.scrollIntoView({block:'start'}));},true);
 // Resolve public contact details only after an intentional interaction.
  document.addEventListener('click',event=>{
    const link=event.target.closest?.('a[data-contact]');
