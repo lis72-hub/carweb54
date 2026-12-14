@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarWeb54 — Блок 02: Бесплатный аудит</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #0b0f14;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .single-wrap {
+      width: 100%;
+      max-width: 440px;
+    }
+    .cw-card {
+      background: #11161d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 600px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .cw-head { margin-bottom: 12px; }
+    .cw-title { font-size: 17px; font-weight: 700; color: #ffffff; margin: 0 0 8px 0; }
+    .cw-top-comment {
+      background: #1b2432;
+      border: 1px solid rgba(0, 210, 255, 0.28);
+      border-left: 3px solid #00d2ff;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.38;
+      color: #dbeafe;
+    }
+    .cw-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .cw-tabs-4 { grid-template-columns: repeat(4, 1fr); }
+    .cw-tab {
+      position: relative;
+      background: #161d26;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #9aa5b4;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 8px 3px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+      line-height: 1.2;
+    }
+    .cw-tab.active {
+      background: rgba(0, 210, 255, 0.15);
+      border-color: #00d2ff;
+      color: #00d2ff;
+    }
+    .cw-popover-cloud {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      right: 0;
+      width: 250px;
+      background: #1e2631;
+      border: 1px solid rgba(245, 158, 11, 0.7);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.38;
+      color: #ffe082;
+      text-align: left;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+      z-index: 30;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+      pointer-events: none;
+    }
+    .cw-popover-cloud::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      right: 22px;
+      border-width: 6px;
+      border-style: solid;
+      border-color: rgba(245, 158, 11, 0.7) transparent transparent transparent;
+    }
+    .cw-popover-cloud strong { color: #fbbf24; display: block; margin-bottom: 2px; }
+    .cw-tab-third:hover .cw-popover-cloud,
+    .cw-tab-third.show-cloud .cw-popover-cloud {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .cw-panel {
+      display: none;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 12px;
+    }
+    .cw-panel.active { display: block; }
+    .cw-panel::-webkit-scrollbar { width: 5px; }
+    .cw-panel::-webkit-scrollbar-track { background: #0d1117; border-radius: 4px; }
+    .cw-panel::-webkit-scrollbar-thumb { background: #2b3544; border-radius: 4px; }
+    .cw-list { display: flex; flex-direction: column; gap: 6px; }
+    .cw-item {
+      background: #161d26;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cw-item:hover { border-color: #00d2ff; background: #1a232e; }
+    .cw-item.is-checked { border-color: #00d2ff; background: rgba(0, 210, 255, 0.08); }
+    .cw-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .cw-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #e6edf3;
+    }
+    #card02 .cw-panel:first-of-type .cw-list > .cw-item:first-child .cw-item-left,
+    #card02 #c2-t1 .cw-list > .cw-item:first-child .cw-item-left { font-size: 12px; }
+    .cw-item-left input {
+      accent-color: #00d2ff;
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cw-price-pill { font-size: 12px; font-weight: 700; color: #00d2ff; white-space: nowrap; flex-shrink: 0; }
+    .cw-item-sub { font-size: 11.5px; line-height: 1.35; color: #8b949e; padding-left: 23px; }
+    .cw-fields { display: flex; flex-direction: column; gap: 9px; }
+    .cw-field-group { display: flex; flex-direction: column; gap: 4px; }
+    .cw-field-lbl { font-size: 11.5px; font-weight: 600; color: #9aa5b4; }
+    .cw-input, .cw-select {
+      width: 100%;
+      background: #161d26;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #ffffff;
+      font-weight: 500;
+      outline: none;
+      font-family: inherit;
+      color-scheme: dark;
+    }
+    .cw-input:focus, .cw-select:focus { border-color: #00d2ff; background: #1a232e; }
+    .cw-input::placeholder { color: #6e7681; }
+    .cw-footer { border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 12px; }
+    .cw-total-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .cw-total-lbl { font-size: 12.5px; color: #9aa5b4; white-space: nowrap; }
+    .cw-total-val { font-size: 18px; font-weight: 700; color: #ffffff; text-align: right; }
+    .cw-code-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #00d2ff;
+      background: rgba(0, 210, 255, 0.12);
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      padding: 3px 8px;
+      border-radius: 6px;
+      word-break: break-word;
+    }
+    .cw-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background: #00d2ff;
+      color: #090d12;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .cw-btn:hover { background: #3be0ff; }
+    .cw-btn-main { font-size: 13.5px; font-weight: 700; line-height: 1.2; }
+    .cw-btn-sub { font-size: 10.5px; font-weight: 500; opacity: 0.85; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="single-wrap">
+
+    <div class="cw-card" id="card02">
+      <div>
+        <div class="cw-head">
+          <h2 class="cw-title">Проведем бесплатный аудит</h2>
+          <div class="cw-top-comment">
+            Выберите тему и удобное время разбора (созвон / Zoom / Я-телемост и др.).
+          </div>
+        </div>
+
+        <div class="cw-tabs">
+          <button type="button" class="cw-tab active" data-target="c2-t1">1. Тема аудита</button>
+          <button type="button" class="cw-tab" data-target="c2-t2">2. Дата и время</button>
+          <button type="button" class="cw-tab" data-target="c2-t3">3. Контакты</button>
+        </div>
+
+        <div class="cw-panel active" id="c2-t1">
+          <div class="cw-list">
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c2-check" value="1">1. Аудит текущего сайта</span>
+              </div>
+              <div class="cw-item-sub">Проверим конверсию, мобильную версию, скорость загрузки и ошибки форм заявок</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c2-check" value="2">2. Аудит Яндекс.Директа и SEO</span>
+              </div>
+              <div class="cw-item-sub">Найдем, куда уходит рекламный бюджет и почему сайт не выходит в топ поиска</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c2-check" value="3">3. План запуска проекта с нуля</span>
+              </div>
+              <div class="cw-item-sub">Подберем связку «сайт + трафик + CRM» под ваш регион и бюджет</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c2-check" value="4">4. Разбор конкурентов в вашей нише</span>
+              </div>
+              <div class="cw-item-sub">Покажем, за счет каких офферов и каналов лидеры рынка забирают клиентов</div>
+            </label>
+          </div>
+        </div>
+
+        <div class="cw-panel" id="c2-t2">
+          <div class="cw-fields">
+            <div class="cw-field-group">
+              <label class="cw-field-lbl" for="c2DateInput">Выберите дату в календаре:</label>
+              <input type="date" class="cw-input" id="c2DateInput">
+            </div>
+            <div class="cw-field-group">
+              <label class="cw-field-lbl" for="c2HourSelect">Выберите удобное время (МСК):</label>
+              <select class="cw-select" id="c2HourSelect">
+                <option value="">-- Выберите часы --</option>
+                <option value="09:00">09:00 — 09:30</option>
+                <option value="10:00">10:00 — 10:30</option>
+                <option value="11:00">11:00 — 11:30</option>
+                <option value="12:00">12:00 — 12:30</option>
+                <option value="13:00">13:00 — 13:30</option>
+                <option value="14:00">14:00 — 14:30</option>
+                <option value="15:00">15:00 — 15:30</option>
+                <option value="16:00">16:00 — 16:30</option>
+                <option value="17:00">17:00 — 17:30</option>
+                <option value="18:00">18:00 — 18:30</option>
+                <option value="19:00">19:00 — 19:30</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="cw-panel" id="c2-t3">
+          <div class="cw-fields">
+            <label class="cw-field-lbl" for="audit-requester">От кого запрос на КП:</label>
+            <input id="audit-requester" type="text" class="cw-input" placeholder="Имя / Компания">
+            <input type="text" class="cw-input" placeholder="Телефон, WhatsApp, Telegram, email, Zoom / Я-телемост">
+            <input type="text" class="cw-input" placeholder="Ссылка на ваш сайт или ниша бизнеса">
+          </div>
+        </div>
+      </div>
+
+      <div class="cw-footer">
+        <div class="cw-total-row">
+          <span class="cw-total-lbl">Код записи:</span>
+          <span class="cw-code-badge" id="c2DateTimeVal">—</span>
+        </div>
+        <a href="#order" class="cw-btn">
+          <span class="cw-btn-main">Записаться на аудит</span>
+          <span class="cw-btn-sub">Бесплатный разбор · 20–30 минут</span>
+        </a>
+      </div>
+    </div>
+
+    <script>
+      const card02 = document.getElementById('card02');
+      const tabs = card02.querySelectorAll('.cw-tab');
+      const panels = card02.querySelectorAll('.cw-panel');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('active'));
+          panels.forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(tab.dataset.target).classList.add('active');
+        });
+      });
+
+      card02.querySelectorAll('.cw-item input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const parent = inp.closest('.cw-item');
+          if (inp.checked) parent.classList.add('is-checked');
+          else parent.classList.remove('is-checked');
+        });
+      });
+
+      const c2Checks = document.querySelectorAll('.c2-check');
+      const c2DateInput = document.getElementById('c2DateInput');
+      const c2HourSelect = document.getElementById('c2HourSelect');
+      const c2DateTimeVal = document.getElementById('c2DateTimeVal');
+      const todayIso = new Date().toISOString().split('T')[0];
+      c2DateInput.setAttribute('min', todayIso);
+
+      function updateC2Summary() {
+        const selectedNums = [];
+        c2Checks.forEach(c => { if (c.checked) selectedNums.push(c.value); });
+        const numsPart = selectedNums.join(',');
+
+        const d = c2DateInput.value;
+        const h = c2HourSelect.value;
+        let datePart = '';
+        if (d) {
+          const parts = d.split('-');
+          datePart = parts[2] + '.' + parts[1] + '.' + parts[0].slice(2);
+        }
+
+        const chunks = [];
+        if (numsPart) chunks.push(numsPart);
+        if (datePart) chunks.push(datePart);
+        if (h) chunks.push(h);
+
+        c2DateTimeVal.textContent = chunks.length > 0 ? chunks.join('|') : '—';
+      }
+
+      c2Checks.forEach(cb => cb.addEventListener('change', updateC2Summary));
+      c2DateInput.addEventListener('change', updateC2Summary);
+      c2HourSelect.addEventListener('change', updateC2Summary);
+    </script>
+
+  </div>
+<script src="contact-method.js"></script>
+</body>
+</html>

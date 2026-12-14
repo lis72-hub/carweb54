@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarWeb54 — Блок 01: Калькулятор проекта</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #0b0f14;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .single-wrap {
+      width: 100%;
+      max-width: 440px;
+    }
+    .cw-card {
+      background: #11161d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 600px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .cw-head { margin-bottom: 12px; }
+    .cw-title { font-size: 17px; font-weight: 700; color: #ffffff; margin: 0 0 8px 0; }
+    .cw-top-comment {
+      background: #1b2432;
+      border: 1px solid rgba(0, 210, 255, 0.28);
+      border-left: 3px solid #00d2ff;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.38;
+      color: #dbeafe;
+    }
+    .cw-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .cw-tabs-4 { grid-template-columns: repeat(4, 1fr); }
+    .cw-tab {
+      position: relative;
+      background: #161d26;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #9aa5b4;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 8px 3px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+      line-height: 1.2;
+    }
+    .cw-tab.active {
+      background: rgba(0, 210, 255, 0.15);
+      border-color: #00d2ff;
+      color: #00d2ff;
+    }
+    .cw-popover-cloud {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      right: 0;
+      width: 250px;
+      background: #1e2631;
+      border: 1px solid rgba(245, 158, 11, 0.7);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.38;
+      color: #ffe082;
+      text-align: left;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+      z-index: 30;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+      pointer-events: none;
+    }
+    .cw-popover-cloud::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      right: 22px;
+      border-width: 6px;
+      border-style: solid;
+      border-color: rgba(245, 158, 11, 0.7) transparent transparent transparent;
+    }
+    .cw-popover-cloud strong { color: #fbbf24; display: block; margin-bottom: 2px; }
+    .cw-tab-third:hover .cw-popover-cloud,
+    .cw-tab-third.show-cloud .cw-popover-cloud {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .cw-panel {
+      display: none;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 12px;
+    }
+    .cw-panel.active { display: block; }
+    .cw-panel::-webkit-scrollbar { width: 5px; }
+    .cw-panel::-webkit-scrollbar-track { background: #0d1117; border-radius: 4px; }
+    .cw-panel::-webkit-scrollbar-thumb { background: #2b3544; border-radius: 4px; }
+    .cw-list { display: flex; flex-direction: column; gap: 6px; }
+    .cw-item {
+      background: #161d26;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cw-item:hover { border-color: #00d2ff; background: #1a232e; }
+    .cw-item.is-checked { border-color: #00d2ff; background: rgba(0, 210, 255, 0.08); }
+    .cw-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .cw-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #e6edf3;
+    }
+    .cw-item-left input {
+      accent-color: #00d2ff;
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cw-price-pill { font-size: 12px; font-weight: 700; color: #00d2ff; white-space: nowrap; flex-shrink: 0; }
+    .cw-item-sub { font-size: 11.5px; line-height: 1.35; color: #8b949e; padding-left: 23px; }
+    .cw-fields { display: flex; flex-direction: column; gap: 9px; }
+    .cw-field-group { display: flex; flex-direction: column; gap: 4px; }
+    .cw-field-lbl { font-size: 11.5px; font-weight: 600; color: #9aa5b4; }
+    .cw-input, .cw-select {
+      width: 100%;
+      background: #161d26;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #ffffff;
+      font-weight: 500;
+      outline: none;
+      font-family: inherit;
+      color-scheme: dark;
+    }
+    .cw-input:focus, .cw-select:focus { border-color: #00d2ff; background: #1a232e; }
+    .cw-input::placeholder { color: #6e7681; }
+    .cw-footer { border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 12px; }
+    .cw-total-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .cw-total-lbl { font-size: 12.5px; color: #9aa5b4; white-space: nowrap; }
+    .cw-total-val { font-size: 18px; font-weight: 700; color: #ffffff; text-align: right; }
+    .cw-code-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #00d2ff;
+      background: rgba(0, 210, 255, 0.12);
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      padding: 3px 8px;
+      border-radius: 6px;
+      word-break: break-word;
+    }
+    .cw-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background: #00d2ff;
+      color: #090d12;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .cw-btn:hover { background: #3be0ff; }
+    .cw-btn-main { font-size: 13.5px; font-weight: 700; line-height: 1.2; }
+    .cw-btn-sub { font-size: 10.5px; font-weight: 500; opacity: 0.85; margin-top: 2px; }
+    #card01, #card01 * { font-family: "Segoe UI", sans-serif; }
+    #card01 .cw-title { font-size: 20px; font-weight: 600; }
+    #card01 .cw-item-left { font-weight: 600; }
+    #card01 :is(.cw-item-sub, .cw-top-comment) { font-weight: 400; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="single-wrap">
+
+    <div class="cw-card" id="card01">
+      <div>
+        <div class="cw-head">
+          <h2 class="cw-title">Калькулятор проекта</h2>
+          <div class="cw-top-comment">
+            Выберите формат веб-страницы, маркетинг, внешние сервисы и оставьте контакты для отправки КП.
+          </div>
+        </div>
+
+        <div class="cw-tabs cw-tabs-4">
+          <button type="button" class="cw-tab active" data-target="c1-t1">1. Сайты и ИТ</button>
+          <button type="button" class="cw-tab" data-target="c1-t2">2. Маркетинг</button>
+          <button type="button" class="cw-tab cw-tab-third" id="c1TabThird" data-target="c1-t3">
+            3. Сервисы
+            <span class="cw-popover-cloud" role="tooltip">
+              <strong>Услуги сторонних организаций:</strong>
+              оплачиваются клиентом напрямую поставщикам по их тарифам (Яндекс, хостинг-провайдеры, CRM, операторы связи).
+            </span>
+          </button>
+          <button type="button" class="cw-tab" data-target="c1-t4">4. Контакты</button>
+        </div>
+
+        <div class="cw-panel active" id="c1-t1">
+          <div class="cw-list">
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="10000">Сайт-визитка / Квиз</span>
+                <span class="cw-price-pill">от 10 000 ₽</span>
+              </div>
+              <div class="cw-item-sub">Одностраничный сайт или пошаговый опросник (квиз) с контактами, описанием услуги и формой заявки</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="10000">Лендинг / WordPress</span>
+                <span class="cw-price-pill">от 10 000 ₽</span>
+              </div>
+              <div class="cw-item-sub">Продающий одностраничник или компактный сайт услуг на WordPress с базовой настройкой</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="25000">Сайт-каталог</span>
+                <span class="cw-price-pill">от 25 000 ₽</span>
+              </div>
+              <div class="cw-item-sub">Многостраничный сайт с витриной товаров или услуг, фильтрами подбора и карточками</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="40000">Корпоративный портал</span>
+                <span class="cw-price-pill">от 40 000 ₽</span>
+              </div>
+              <div class="cw-item-sub">Крупный сайт компании с разделами услуг, кейсами, блогом и готовой SEO-структурой</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="50000">Интернет-магазин</span>
+                <span class="cw-price-pill">от 50 000 ₽</span>
+              </div>
+              <div class="cw-item-sub">Полноценный интернет-магазин с корзиной, онлайн-оплатой, доставкой и синхронизацией с 1С</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="35000">Личный кабинет / B2B-портал / Веб-сервис</span>
+                <span class="cw-price-pill">от 35 000 ₽</span>
+              </div>
+              <div class="cw-item-sub">Кабинет клиента с историей заказов, документами и персональными ценами</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="15000">Telegram-бот / Mini App для заявок</span>
+                <span class="cw-price-pill">от 15 000 ₽</span>
+              </div>
+              <div class="cw-item-sub">Чат-бот или мини-приложение для приема заявок в Telegram</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="20000">Калькулятор / Парсер / API-интеграция</span>
+                <span class="cw-price-pill">от 20 000 ₽</span>
+              </div>
+              <div class="cw-item-sub">Расчет стоимости, сбор данных или обмен данными с внешними сервисами</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="60000">Мобильное приложение (PWA / Android / iOS)</span>
+                <span class="cw-price-pill">от 60 000 ₽</span>
+              </div>
+              <div class="cw-item-sub">Приложение для смартфона с быстрым заказом и push-уведомлениями</div>
+            </label>
+          </div>
+        </div>
+
+        <div class="cw-panel" id="c1-t2">
+          <div class="cw-list">
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="15000">Настройка Яндекс.Директ</span>
+                <span class="cw-price-pill">от 15 000 ₽</span>
+              </div>
+              <div class="cw-item-sub">Сбор горячих запросов, создание объявлений и запуск рекламы на Поиске Яндекса и в РСЯ</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="25000">SEO-продвижение</span>
+                <span class="cw-price-pill">от 25 000 ₽</span>
+              </div>
+              <div class="cw-item-sub">Внутренняя оптимизация кода, мета-теги, семантика и вывод сайта в топ органической выдачи</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="8000">Яндекс.Карты / 2ГИС / Авито</span>
+                <span class="cw-price-pill">от 8 000 ₽</span>
+              </div>
+              <div class="cw-item-sub">Оформление карточек компании на Яндекс.Картах и 2ГИС, а также упаковка магазина на Авито</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="10000">Аналитика, Метрика и UTM</span>
+                <span class="cw-price-pill">от 10 000 ₽</span>
+              </div>
+              <div class="cw-item-sub">Подключение Яндекс.Метрики, целей на заявки и звонки, настройка сквозной аналитики и UTM</div>
+            </label>
+          </div>
+        </div>
+
+        <div class="cw-panel" id="c1-t3">
+          <div class="cw-list">
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="20000">Бюджет Яндекс.Директ</span>
+                <span class="cw-price-pill">от 20 000 ₽</span>
+              </div>
+              <div class="cw-item-sub">Прямое пополнение рекламного кабинета Яндекса на оплату кликов и показов объявлений</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="2490">Тариф CRM24 (Битрикс24)</span>
+                <span class="cw-price-pill">от 2 490 ₽/мес</span>
+              </div>
+              <div class="cw-item-sub">Облачный тариф системы учета заявок, сделок и клиентов (Битрикс24 или amoCRM)</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="1500">IP-телефония и коллтрекинг</span>
+                <span class="cw-price-pill">от 1 500 ₽/мес</span>
+              </div>
+              <div class="cw-item-sub">Виртуальные номера, запись разговоров и отслеживание рекламного источника звонка</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="900">Провайдер: хостинг и домен</span>
+                <span class="cw-price-pill">от 900 ₽/мес</span>
+              </div>
+              <div class="cw-item-sub">Размещение файлов сайта у провайдера, регистрация домена и сертификат безопасности SSL</div>
+            </label>
+            <label class="cw-item">
+              <div class="cw-item-top">
+                <span class="cw-item-left"><input type="checkbox" class="c1-check" value="3500">Сервер VPS/VDS и базы данных</span>
+                <span class="cw-price-pill">от 3 500 ₽/мес</span>
+              </div>
+              <div class="cw-item-sub">Выделенный сервер VPS/VDS и облачные базы данных для высоконагруженных проектов</div>
+            </label>
+          </div>
+        </div>
+
+        <div class="cw-panel" id="c1-t4">
+          <div class="cw-fields">
+            <div class="cw-field-group">
+              <label class="cw-field-lbl">От кого запрос на КП:</label>
+              <input type="text" class="cw-input" id="c1Name" placeholder="Имя / Компания">
+            </div>
+            <div class="cw-field-group">
+              <input type="text" class="cw-input" id="c1Contact" placeholder="Телефон, WhatsApp, Telegram, email">
+            </div>
+            <div class="cw-field-group">
+              <input type="text" class="cw-input" id="c1Site" placeholder="Ссылка на ваш сайт или ниша бизнеса">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cw-footer">
+        <div class="cw-total-row">
+          <span class="cw-total-lbl">Ориентировочный бюджет:</span>
+          <span class="cw-total-val" id="c1Total">от 0 ₽</span>
+        </div>
+        <button type="button" class="cw-btn" id="c1SubmitBtn">
+          <span class="cw-btn-main">Получить КП</span>
+          <span class="cw-btn-sub">*предварительное коммерческое предложение</span>
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const card01 = document.getElementById('card01');
+      const tabs = card01.querySelectorAll('.cw-tab');
+      const panels = card01.querySelectorAll('.cw-panel');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('active'));
+          panels.forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(tab.dataset.target).classList.add('active');
+        });
+      });
+
+      const tabThird = document.getElementById('c1TabThird');
+      let cloudTimer;
+      tabThird.addEventListener('click', () => {
+        tabThird.classList.add('show-cloud');
+        clearTimeout(cloudTimer);
+        cloudTimer = setTimeout(() => tabThird.classList.remove('show-cloud'), 4500);
+      });
+
+      card01.querySelectorAll('.cw-item input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const parent = inp.closest('.cw-item');
+          if (inp.checked) parent.classList.add('is-checked');
+          else parent.classList.remove('is-checked');
+        });
+      });
+
+      const c1Checks = document.querySelectorAll('.c1-check');
+      const c1Total = document.getElementById('c1Total');
+      c1Checks.forEach(cb => cb.addEventListener('change', () => {
+        let sum = 0;
+        c1Checks.forEach(c => { if (c.checked) sum += parseInt(c.value, 10) || 0; });
+        c1Total.textContent = 'от ' + sum.toLocaleString('ru-RU') + ' ₽';
+      }));
+
+      document.getElementById('c1SubmitBtn').addEventListener('click', () => {
+        const nameVal = document.getElementById('c1Name').value.trim();
+        const contactVal = document.getElementById('c1Contact').value.trim();
+        if (!nameVal || !contactVal) {
+          tabs.forEach(t => t.classList.remove('active'));
+          panels.forEach(p => p.classList.remove('active'));
+          card01.querySelector('[data-target="c1-t4"]').classList.add('active');
+          document.getElementById('c1-t4').classList.add('active');
+          document.getElementById('c1Name').focus();
+        } else {
+          window.location.hash = 'order';
+        }
+      });
+    </script>
+
+  </div>
+<script src="contact-method.js"></script>
+</body>
+</html>

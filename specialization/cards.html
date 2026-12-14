@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Специализация CarWeb54</title><style>
+*{box-sizing:border-box}body{margin:0;padding:18px 14px 28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;font:600 17px/1.35 system-ui;color:#edf4f6}article{display:grid;grid-template-rows:subgrid;grid-row:span 2;row-gap:22px}h3{margin:0;font:inherit;text-align:center}.card{position:relative;height:600px;border-radius:16px;overflow:hidden;background:#101820;box-shadow:0 0 2px #80eaff,0 4px 14px #00d5f06b}button,img,iframe{display:block;width:100%;height:100%;border:0}button{position:absolute;inset:0;padding:0;background:#101820;cursor:pointer}img{object-fit:cover}button[hidden]{display:none}
+body{column-gap:21px}.card{height:522px}
+</style><body><script>
+for(const [title,photo,block] of [
+ ['Рассчитайте бюджет сайта и продвижения онлайн','01.jpeg','carweb54-block-01-calc.html'],
+ ['Запишитесь на бесплатный разбор сайта','02.jpeg','carweb54-block-02-audit.html'],
+ ['Составьте план продвижения и продаж','карточка 01/03nnew.png','carweb54-block-03-funnel.html']]){
+ const article=document.createElement('article');article.innerHTML='<h3></h3><div class="card"><iframe inert></iframe><button><img alt=""></button></div>';document.body.append(article);
+ const [heading,card,frame,cover,img]=article.querySelectorAll('h3,.card,iframe,button,img');heading.textContent=frame.title=title;cover.setAttribute('aria-label',title);img.src=photo;frame.src=block;
+ frame.onload=()=>{const doc=frame.contentDocument,style=doc.createElement('style');style.textContent=`
+ .cw-card[id] :is(.cw-title,.cw-item-left){font-family:"Segoe UI",sans-serif}
+ #card02 #c2-t2 .cw-field-lbl{font-size:12px}.cw-card[id] .cw-footer .cw-btn-main{font-size:14px}
+ html,body,.single-wrap{height:100%;min-height:0;margin:0;padding:0;overflow:hidden}.single-wrap{max-width:none}
+ .cw-card[id]{height:100%;min-height:0;padding:14px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;font:13px/1.35 "Segoe UI",sans-serif}
+ .cw-card>div:first-child{min-height:0;display:flex;flex-direction:column}.cw-head,.cw-tabs{flex:none;margin-bottom:8px}
+ .cw-panel.active{min-height:0;max-height:none;flex:1;overflow:auto;scrollbar-width:none;padding:0;margin:0}.cw-panel::-webkit-scrollbar{display:none}
+ .cw-card[id] .cw-title{font-size:20px;font-weight:600;margin-bottom:5px}.cw-card[id] .cw-top-comment,.cw-card[id] .cw-item-sub{font-size:12px;line-height:1.35}.cw-card[id] .cw-item-left{min-width:0;font-size:14px}.cw-card[id] .cw-price-pill{font-size:12px}
+ .cw-tabs{gap:4px}.cw-card[id] .cw-tab{min-width:0;font:600 12px/1.2 "Segoe UI",sans-serif;padding:7px 2px;overflow-wrap:anywhere}#card01 .cw-tabs-4 .cw-tab{font-size:11px}
+ .cw-item{padding:7px 9px}.cw-card[id] :is(.cw-input,.cw-select,.cw-btn-main){font-size:13px}.cw-card[id] .cw-item-left{font-size:12px}.cw-card[id] :is(.cw-field-lbl,.cw-btn-sub){font-size:11px}.cw-footer{padding-top:8px}.cw-total-row{margin-bottom:6px;flex-wrap:wrap}.cw-total-val{font-size:16px}.cw-btn{padding:8px}`;doc.head.append(style)};
+ function open(){frame.inert=false;cover.hidden=true}
+ card.onpointerenter=e=>{if(e.pointerType==='mouse')open()};cover.onclick=()=>{open();frame.focus()};card.onpointerleave=()=>{cover.hidden=false;frame.inert=true};
+}
+new ResizeObserver(()=>{if(window.frameElement)window.frameElement.style.height=document.body.offsetHeight+'px'}).observe(document.body);
+</script></body></html>
