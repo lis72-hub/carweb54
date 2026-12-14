@@ -3187,9 +3187,11 @@
             <style>
                 .specialization-desktop-cards{display:none}
                 .specialization-mobile{display:none}
+                @media(max-width:700px){#header-navigation .nav-drop > div{display:none}}
+                @media(max-width:700px) and (hover:hover){#header-navigation .nav-drop:hover > div{display:block}}
                 @media(max-width:700px){
                   #specializationGrid,#specializationGrid+.pillar-window{display:none}
-                  .specialization-mobile{display:grid;gap:16px}
+                  .specialization-mobile{display:grid;gap:16px;width:min(106%,calc(100vw - 12px));position:relative;left:50%;transform:translateX(-50%)}
                   .specialization-mobile details{min-width:0;overflow:hidden;border-radius:14px;background:#11161d;color:white}
                   .specialization-mobile summary{cursor:pointer;padding:12px;font-weight:600}
                   .specialization-mobile summary img{display:block;width:100%;height:clamp(140px,48vw,240px);object-fit:cover;border-radius:8px;margin-top:10px}
@@ -3205,6 +3207,28 @@
                 <details><summary>Проведем бесплатный аудит<img loading="lazy" src="specialization/02.jpeg" alt=""></summary><iframe loading="lazy" title="Запись на аудит" src="specialization/carweb54-block-02-audit.html"></iframe></details>
                 <details><summary>Комплексные воронки продаж<img loading="lazy" src="specialization/карточка 01/03nnew.png" alt=""></summary><iframe loading="lazy" title="Комплексные воронки продаж" src="specialization/carweb54-block-03-funnel.html"></iframe></details>
             </div>
+            <script>
+              for(const card of document.querySelectorAll('.specialization-mobile > details')) card.setAttribute('name','mobile-specialization');
+              (()=>{
+                const group=document.querySelector('.specialization-mobile');
+                const closeCards=()=>group.querySelectorAll('details[open]').forEach(card=>{card.open=false});
+                let tap=null;
+                document.addEventListener('pointerdown',e=>{
+                  tap=e.isPrimary && e.button===0 && group.querySelector('details[open]') && !e.target.closest('.specialization-mobile details') ? {id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp} : null;
+                },true);
+                document.addEventListener('pointermove',e=>{if(tap?.id===e.pointerId && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)tap=null},true);
+                document.addEventListener('pointercancel',()=>{tap=null},true);
+                document.addEventListener('pointerup',e=>{
+                  if(tap?.id===e.pointerId && e.timeStamp-tap.t<400 && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<=8 && !e.target.closest('.specialization-mobile details'))closeCards();
+                  tap=null;
+                },true);
+                window.addEventListener('hashchange',closeCards);
+              })();
+              for(const frame of document.querySelectorAll('.specialization-mobile iframe')) frame.addEventListener('load',()=>{
+                const doc=frame.contentDocument;if(!doc)return;
+                const style=doc.createElement('style');style.textContent=`body{padding:6px 4px}.single-wrap{max-width:none}.cw-card{padding-inline:12px}.cw-tabs{position:relative}.cw-tab-third{position:static}.cw-tab-third .cw-popover-cloud{left:50%;right:auto;translate:-50% 0;width:min(270px,100%);overflow-wrap:break-word}.cw-popover-cloud::after{right:35%}`;doc.head.append(style);
+              });
+            </script>
             <div class="pillars-grid" id="specializationGrid">
                 <!-- Карточка 01 -->
                 <div class="pillar-card slide-from-right" tabindex="0">
