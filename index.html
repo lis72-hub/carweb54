@@ -225,6 +225,9 @@
         }
 
         @media (prefers-reduced-motion: no-preference) {
+            header .header-hours .header-hours-lit::after {
+                --hours-glint-peak: 1;
+            }
             .header-hours-lit:not(:empty)::after {
                 content: "";
                 position: absolute;
@@ -241,7 +244,7 @@
 
         @keyframes hours-glint {
             0% { left: 0; opacity: 0; }
-            45% { opacity: 0.4; }
+            45% { opacity: var(--hours-glint-peak, 0.4); }
             100% { left: calc(100% - 2px); opacity: 0; }
         }
 
@@ -737,6 +740,7 @@
             margin-bottom: 40px;
         }
 
+        #cases .filter-btn { zoom: 0.85; }
         .filter-btn {
             background-color: var(--pill-bg);
             color: var(--text-primary);
@@ -954,6 +958,13 @@
             color: var(--text-secondary);
         }
 
+        #case-video-11 .bosman-mobile { display: none; }
+        @media (max-width: 700px) {
+            #case-video-11 .bosman-desktop { display: none; }
+            #case-video-11 .bosman-mobile { display: inline; }
+            #case-video-11 .case-info > p { display: block; }
+        }
+
         .case-featured .case-info {
             border-radius: inherit;
         }
@@ -1152,6 +1163,7 @@
             background-color: rgba(0, 229, 255, 0.08);
         }
 
+        .case-link[hidden] { display: none; }
         .case-link {
             font-size: calc((14px) * var(--desktop-content-type-scale, 1));
             font-weight: 600;
@@ -1416,10 +1428,12 @@
 
             #tech .tech-card:hover { flex: 2.5 1 0; border-color: var(--accent-neon); }
 
+            #tech .tech-card { --desktop-content-type-scale: 1.25; padding: clamp(16px, 1.8vw, 28px); overflow-wrap: anywhere; }
+
             #tech .tech-card .tech-tag { display: flex; gap: 8px; margin: 0 0 8px; color: var(--accent-neon-text); font-size: calc((16px) * var(--desktop-content-type-scale, 1))!important; font-weight: 700 !important; }
             #tech .tech-card .tech-tag > span { font-size: inherit !important; font-weight: inherit !important; }
             #tech .tech-card .tech-tag .tech-index { opacity: .72; }
-            #tech .tech-card h4 { margin: 0; color: var(--text-primary); font-size: calc((15px) * var(--desktop-content-type-scale, 1))!important; font-weight: 700 !important; line-height: 1.3; text-transform: uppercase; }
+            #tech .tech-card h4 { margin: 0; color: var(--text-primary); font-size: clamp(21px, 1.6vw, 24px)!important; font-weight: 700 !important; line-height: 1.3; text-transform: uppercase; }
             #tech .tech-card > p { margin: 6px 0 0; color: var(--text-secondary); font-size: calc((15px) * var(--desktop-content-type-scale, 1))!important; font-weight: 400 !important; line-height: 1.4; }
             #tech .tech-card .tech-explainer { display: none; }
             #tech .tech-hover-explainer {
@@ -1578,8 +1592,29 @@
             .process-arrow-next { right: 0; }
         }
         .process-arrow[disabled] { opacity: 0.35; cursor: default; }
+        .process-dots { display:none; }
+        @media (min-width:701px) {
+            #processTrack { gap:18px; scroll-behavior:auto; padding-top:21px; }
+            #processTrack .process-card { flex-basis:250px; padding:18px; height:auto; min-height:270px; border-radius:16px; cursor:pointer; filter:none; opacity:.68; transform:scale(.96); transition:opacity .4s,background-color .4s,box-shadow .4s; }
+            #processTrack .process-card:not(.is-active) { filter:blur(2.5px); }
+            #processTrack .process-card, #processTrack .process-card.is-active { transition:filter .4s ease,transform .45s ease,opacity .4s ease,background-color .45s ease,border-color .45s ease,box-shadow .45s ease; }
+            #processTrack .process-card.is-active { opacity:1; transform:scale(1.04); background-color:#dff0f2; border-color:#1b5a66; }
+            #processTrack .process-card.is-active .tech-tag { color:#1b5a66; }
+            #processTrack { overflow-x:hidden; touch-action:pan-y; }
+            #processTrack .process-card.is-active p { color:#4a6068; }
+            #process #processTrack .process-card :is(.tech-tag,p) { width:100%; font-size:16px; line-height:1.45; }
+            #process .process-dots { display:flex; justify-content:center; gap:8px; position:relative; z-index:1; }
+            .process-dots button { width:16px; height:16px; padding:3px; border:3px solid transparent; background:var(--border-color) padding-box; border-radius:50%; cursor:pointer; }
+            .process-dots button[aria-current=true] { background-color:var(--accent-neon-text); }
+            @media (prefers-reduced-motion:reduce) { #processTrack .process-card.is-active { transition:none; } }
+        }
         @media (max-width: 700px) {
-            .process-card { min-height: 420px; }
+            #processTrack { --step-width:min(250px,74vw); gap:18px; }
+            #processTrack .process-card { flex-basis:var(--step-width); min-height:270px; padding:18px; border-radius:16px; opacity:.68; transform:scale(.96); filter:blur(2.5px); }
+            #processTrack .process-card.is-active { opacity:1; transform:scale(1.04); filter:none; background:#dff0f2; border-color:#1b5a66; box-shadow:var(--shadow-card); }
+            #processTrack .process-card :is(.tech-tag,p) { font-size:16px; line-height:1.45; }
+            #processTrack .process-card.is-active .tech-tag { color:#1b5a66; }
+            #processTrack .process-card.is-active p { color:#4a6068; }
         }
 
         .callback-section {
@@ -1600,6 +1635,9 @@
         .callback-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
         .callback-fields input { width: 100%; padding: 0 0 12px; border: 0; border-bottom: 1px solid #ccc; border-radius: 8px 8px 0 0; outline: 0; background: rgba(255,255,255,.22); color: #1a1a1a; font-family: inherit; font-size: calc((20px) * var(--desktop-content-type-scale, 1)); }
         .callback-fields input:focus { border-bottom-color: #1a1a1a; }
+        .callback-example { grid-column:1/-1; width:100%;min-width:0;box-sizing:border-box;resize:vertical;padding:10px 12px;border:0;border-bottom:1px solid #ccc;border-radius:8px 8px 0 0;background:rgba(255,255,255,.55);font:inherit;color:inherit; }
+        #orderCtaForm.is-sent > :not([role=status]) { display:none; }
+        #orderCtaForm [role=status] {grid-column:1/-1;}
         .callback-fields input::placeholder { color: #777; opacity: 1; }
         .callback-submit-row { display: flex; align-items: center; gap: 25px; }
         .callback-consent { display: flex; align-items: flex-start; gap: 12px; flex: 1 1 auto; color: #5a606c; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif; font-size: calc((14px) * var(--desktop-content-type-scale, 1)); line-height: 1.45; }
@@ -1607,23 +1645,33 @@
         .callback-consent a { color: inherit; text-decoration: underline; }
         .callback-submit { flex: 0 0 auto; padding: 18px 42px; border: 0; border-radius: 50px; background: #e53935; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif; font-size: calc((18px) * var(--desktop-content-type-scale, 1)); font-weight: 600; cursor: pointer; transition: background-color .2s ease; }
         .callback-submit:hover { background: #d32f2f; }
-        @media (max-width: 768px) { .callback-section { display: none; } }
+        @media (min-width:701px) and (max-width:900px) { .callback-section .callback-bottom {grid-template-columns:1fr;row-gap:20px} }
         @media (max-width: 700px) {
             #tech .tech-card .tech-label { margin-inline-start: .3em; }
-            #tech .tech-card .tech-tag { font-size: calc((21px) * var(--desktop-content-type-scale, 1)); }
-            #tech .tech-card h4 { font-size: calc((22px) * var(--desktop-content-type-scale, 1)); line-height: 1.3; }
-            #tech .tech-card:first-child .tech-tag { font-size: calc((19px) * var(--desktop-content-type-scale, 1)); }
-            #tech .tech-card:first-child h4 { font-size: calc((20px) * var(--desktop-content-type-scale, 1)); }
+            body:has(#tech .tech-grid) { overflow-x: clip; overflow-y: visible; }
+            #tech .tech-grid {
+                --stack-hold: clamp(160px, 38svh, 340px);
+                display: block; position: relative; isolation: isolate; overflow-anchor: none;
+                margin-bottom: var(--tech-exit, 0px);
+            }
+            #tech .tech-grid .tech-card {
+                position: relative; overflow: visible;
+                opacity: 1; transform: none; transition: none;
+            }
+            #tech .tech-pin { position: sticky; top: var(--tech-top, 20svh); height: 0; }
+            #tech .tech-run { height: calc(var(--tech-size) + var(--stack-hold)); pointer-events: none; }
+            #tech .tech-card .tech-tag, #tech .tech-card .tech-tag > span { font-size:16px; }
+            #tech .tech-card h4 { font-size:17px; line-height:1.3; }
             #process .process-arrow { bottom: 64px; }
             #process .process-card .tech-tag { font-size: calc((21px) * var(--desktop-content-type-scale, 1)); line-height: 1.3; }
             #process .process-card.is-active { box-shadow: 0 0 12px #00ddeb88, 0 6px 16px #103d4855; }
-            #tech .tech-card > p { font-size: calc((19px) * var(--desktop-content-type-scale, 1)); }
+            #tech .tech-card > p { font-size:16px; line-height:1.45; }
             .content-section .section-kicker { font-size: calc((14px) * var(--desktop-content-type-scale, 1)); }
             #process.content-section { padding-bottom: 0; }
             #process .process-frame::after { height: calc(90px + 1cm); }
             #process .process-track-wrap { padding-bottom: calc(var(--frame-overhang, 0px) + 90px + 1cm); }
-            #tech .tech-card .tech-explainer summary { font-size: calc((17px) * var(--desktop-content-type-scale, 1)); line-height: 1.4; }
-            #tech .tech-card .tech-explainer p { font-size: calc((18px) * var(--desktop-content-type-scale, 1)); line-height: 1.55; }
+            #tech .tech-card .tech-explainer summary { font-size:16px; line-height:1.4; }
+            #tech .tech-card .tech-explainer p { font-size:16px; line-height:1.45; }
             .callback-section { display: block; margin: 0 auto 40px; padding: 0 16px; }
             .callback-inner { padding: 24px 18px; }
             .callback-top, .callback-bottom, .callback-fields { grid-template-columns: minmax(0, 1fr); gap: 18px; }
@@ -1888,7 +1936,13 @@
         #mobile-drawer .drawer-top .drawer-close { position:relative; padding:0; font-size:0; border:0; border-radius:0; background:transparent; }
         #mobile-drawer .drawer-top .drawer-close::before, #mobile-drawer .drawer-top .drawer-close::after { content:''; position:absolute; left:50%; top:50%; width:18px; height:2px; background:currentColor; transform:translate(-50%,-50%) rotate(45deg); }
         #mobile-drawer .drawer-top .drawer-close::after { transform:translate(-50%,-50%) rotate(-45deg); }
-        #mobile-drawer nav a { font:inherit; text-transform:uppercase; }
+        #mobile-drawer nav { gap:4px; }
+        #mobile-drawer nav a { display:block; font:inherit; line-height:1.2; padding:2px 0; font-size:calc(16px * var(--desktop-content-type-scale,1) + 2px); text-transform:uppercase; }
+        #mobile-drawer .drawer-submenu { display:none; padding-left:1em; }
+        #mobile-drawer .drawer-submenu a { padding:1px 0; font-size:calc((16px * var(--desktop-content-type-scale,1) + 2px) * .8); }
+        @media (hover:hover) { #mobile-drawer .drawer-group:hover .drawer-submenu { display:block; } }
+        #mobile-drawer .drawer-group a[aria-expanded="true"] + .drawer-submenu,
+        #mobile-drawer .drawer-group:has(:focus-visible) .drawer-submenu { display:block; }
         #mobile-drawer .drawer-phone { margin-top:12px; font-size:calc((22px) * var(--desktop-content-type-scale, 1)); padding-block:6px; }
         #mobile-drawer .drawer-socials { display:flex; gap:10px; flex-wrap:wrap; }
         .drawer-socials span { width:42px; height:42px; border:1px solid currentColor; border-radius:50%; display:grid; place-items:center; font:700 14px/1 Arial,sans-serif; }
@@ -1982,14 +2036,17 @@
 @media (min-width:701px) {
 #tech .tech-grid { display:none; }
 #tech .cards-wrapper {
+    --card-copy-size: 16px;
     max-width: 1280px;
     margin: 0 auto;
     display: flex;
     gap: 20px;
-    height: 390px;
+    height: clamp(410px, calc(780px - 26vw), 600px);
   }
   #tech .card {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
     border-radius: 20px;
@@ -2000,7 +2057,7 @@
     position: relative;
     overflow: hidden;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
-    transition: all 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+    transition: flex-grow 900ms cubic-bezier(.4,0,.2,1), border-color 500ms ease, box-shadow 500ms ease;
     cursor: pointer;
   }
   #tech .card:hover {
@@ -2009,20 +2066,21 @@
     box-shadow: 0 15px 35px rgba(0, 180, 240, 0.12);
   }
   #tech .card-num {
-    font-size: calc((16px) * var(--desktop-content-type-scale, 1));
+    font-size: var(--card-copy-size);
     font-weight: 600;
     color: #00B4F0;
     margin-bottom: 14px;
   }
   #tech .card-title {
-    font-size: calc((15px) * var(--desktop-content-type-scale, 1));
+    font-size: 17px;
+    line-height: 1.25;
     font-weight: 700;
-    text-transform: uppercase;
+    text-transform: none;
     margin: 0 0 8px 0;
     color: #111827;
   }
   #tech .card-desc {
-    font-size: calc((15px) * var(--desktop-content-type-scale, 1));
+    font-size: var(--card-copy-size);
     font-weight: 400;
     line-height: 1.45;
     color: #4B5563;
@@ -2030,7 +2088,7 @@
   }
   #tech .card-visual {
     margin-top: auto;
-    transition: all 0.25s ease;
+    transition: opacity 350ms ease, transform 500ms ease;
     opacity: 1;
     transform: translateY(0);
   }
@@ -2048,10 +2106,14 @@
     width: min(450px, calc(100% - 56px));
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.3s ease;
+    transition: opacity 250ms ease;
   }
   #tech .card:hover .card-hidden {
     opacity: 1;
+    transition: opacity 550ms ease 300ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #tech .cards-wrapper .card, #tech .cards-wrapper .card * { transition: none; animation: none; }
   }
 
   /* Пунктирная пульсирующая линия чтения (10 сек) */
@@ -2117,13 +2179,13 @@
     transform: translateY(0);
   }
   #tech .hidden-label {
-    font-size: calc((15px) * var(--desktop-content-type-scale, 1));
+    font-size: var(--card-copy-size);
     font-weight: 700;
     color: #00B4F0;
     margin-bottom: 6px;
   }
   #tech .hidden-text {
-    font-size: calc((15px) * var(--desktop-content-type-scale, 1));
+    font-size: var(--card-copy-size);
     font-weight: 400;
     line-height: 1.5;
     color: #374151;
@@ -2702,10 +2764,10 @@
  #audit .audit-panel>strong{margin-block:0}
 }
 </style>
-<style>#real-dialogues{padding:clamp(48px,6vw,90px) 20px;background:#101318;color:#f5f7fa}.faq-section {
+<style>#real-dialogues{padding:clamp(48px,6vw,90px) clamp(16px,3vw,40px);background:#101318;color:#f5f7fa}.faq-section {
     position: relative;
     z-index: 1;
-    max-width: 1280px;
+    max-width: 1200px;
     margin: 0 auto;
   }
 
@@ -3193,19 +3255,24 @@
                   #specializationGrid,#specializationGrid+.pillar-window{display:none}
                   .specialization-mobile{display:grid;gap:16px;width:min(106%,calc(100vw - 12px));position:relative;left:50%;transform:translateX(-50%)}
                   .specialization-mobile details{min-width:0;overflow:hidden;border-radius:14px;background:#11161d;color:white}
-                  .specialization-mobile summary{cursor:pointer;padding:12px;font-weight:600}
-                  .specialization-mobile summary img{display:block;width:100%;height:clamp(140px,48vw,240px);object-fit:cover;border-radius:8px;margin-top:10px}
+                  .specialization-mobile summary{display:block;list-style:none;text-align:center;cursor:pointer;padding:12px;font-weight:600}
+                  .specialization-mobile summary::-webkit-details-marker{display:none}
+                  .specialization-mobile{--tool-height:min(56svh,480px)}
+                  .specialization-mobile summary:has(img){padding:12px 0 0}
+                  .specialization-mobile summary img{display:block;width:100%;height:var(--tool-height);object-fit:cover;border-radius:8px 8px 0 0;margin-top:10px}
+                  .specialization-mobile details[open] summary{position:relative;padding:12px 44px 10px}
+                  .specialization-mobile details[open] summary::after{content:"";position:absolute;top:0;right:0;width:44px;height:100%;background:linear-gradient(45deg,transparent 44%,currentColor 45% 55%,transparent 56%) center/14px 14px no-repeat,linear-gradient(-45deg,transparent 44%,currentColor 45% 55%,transparent 56%) center/14px 14px no-repeat;pointer-events:none}
                   .specialization-mobile details[open] img{display:none}
-                  .specialization-mobile iframe{display:block;width:100%;height:600px;border:0}
+                  .specialization-mobile iframe{display:block;width:100%;height:var(--tool-height);border:0}
                 }
                 @media(min-width:701px){.container:has(> .specialization-desktop-cards) > .section-lead{font-size:18px;width:100%;max-width:none;margin-inline:0}.container > iframe.specialization-desktop-cards{width:calc(100% + 28px);max-width:none;margin-left:-14px}}
                 @media(min-width:701px){.specialization-desktop-cards{display:block;width:100%;height:734px;border:0}#specializationGrid{display:none}}
             </style>
             <iframe class="specialization-desktop-cards" loading="lazy" title="Карточки специализации" src="specialization/cards.html"></iframe>
             <div class="specialization-mobile">
-                <details><summary>Калькулятор проекта<img loading="lazy" src="specialization/01.jpeg" alt=""></summary><iframe loading="lazy" title="Калькулятор проекта" src="specialization/carweb54-block-01-calc.html"></iframe></details>
-                <details><summary>Проведем бесплатный аудит<img loading="lazy" src="specialization/02.jpeg" alt=""></summary><iframe loading="lazy" title="Запись на аудит" src="specialization/carweb54-block-02-audit.html"></iframe></details>
-                <details><summary>Комплексные воронки продаж<img loading="lazy" src="specialization/карточка 01/03nnew.png" alt=""></summary><iframe loading="lazy" title="Комплексные воронки продаж" src="specialization/carweb54-block-03-funnel.html"></iframe></details>
+                <details><summary>Рассчитайте бюджет<img loading="lazy" src="specialization/01.jpeg" alt=""></summary><iframe loading="lazy" title="Калькулятор проекта" src="specialization/carweb54-block-01-calc.html"></iframe></details>
+                <details><summary>Анализ сайта и SEO<img loading="lazy" src="specialization/02.jpeg" alt=""></summary><iframe loading="lazy" title="Запись на аудит" src="specialization/carweb54-block-02-audit.html"></iframe></details>
+                <details><summary>План продвижения<img loading="lazy" src="specialization/карточка 01/03nnew.png" alt=""></summary><iframe loading="lazy" title="Комплексные воронки продаж" src="specialization/carweb54-block-03-funnel.html"></iframe></details>
             </div>
             <script>
               for(const card of document.querySelectorAll('.specialization-mobile > details')) card.setAttribute('name','mobile-specialization');
@@ -3330,7 +3397,7 @@
                     <div class="case-info">
                         <span class="case-year">Кейс 01</span>
                         <h3>Производитель активированного угля</h3>
-                        <p>Обновление дизайна и структуры. Удобный каталог продукции. Форма быстрого запроса цены.</p>
+                        <p>Современный дизайн и логичная структура для производителя. Удобный каталог продукции с понятными карточками. Форма быстрого запроса цены — клиент оставляет заявку за минуту.</p>
                     <div class="case-compare">
                         <div class="case-half before">
                             <span class="badge-tag">До</span>
@@ -3845,7 +3912,7 @@
                 <div class="process-track" id="processTrack" role="list" aria-label="Шаги работы">
                     <article class="tech-card process-card" role="listitem">
                         <span class="tech-tag">01. Знакомство и прицел</span>
-                        <p>Созваниваемся, болтаем о вашем проекте и прикидываем, как сделать так, чтобы сайт реально приносил заявки, а не просто висел в сети для красоты.</p>
+                        <p>Созваниваемся, беседуем о вашем проекте и прикидываем, как сделать так, чтобы сайт реально приносил заявки, а не просто висел в сети для красоты.</p>
                     </article>
                     <article class="tech-card process-card" role="listitem">
                         <span class="tech-tag">02. Бронь и старт</span>
@@ -3879,23 +3946,46 @@
         </div>
     </section>
 
-    <section class="callback-section" aria-labelledby="callback-heading">
-        <div class="callback-inner">
-            <div class="callback-top">
-                <h2 class="callback-heading" id="callback-heading">ПОРАБОТАЕМ?</h2>
-                <div class="callback-note"><span class="callback-star" aria-hidden="true"></span><span>С удовольствием отвечу<br>на ваши вопросы!</span></div>
-            </div>
-            <form class="callback-bottom" onsubmit="event.preventDefault(); alert('Спасибо! Мы скоро вам позвоним.');">
-                <div class="callback-fields">
-                    <input type="text" name="callback-name" placeholder="Ваше имя" aria-label="Ваше имя" required>
-                    <input type="tel" name="callback-phone" placeholder="+7 (___) ___-__-__" aria-label="Номер телефона" required>
-                </div>
-                <div class="callback-submit-row">
-                    <label class="callback-consent"><input type="checkbox" required><span>Я ознакомлен(а) с <a href="#contacts">политикой обработки персональных данных</a> и <a href="#contacts">даю согласие на их обработку</a></span></label>
-                    <button class="callback-submit" type="submit">Звоните</button>
-                </div>
-            </form>
-        </div>
+    <style>
+        .cta{background:#ececea;color:#1b1b1b;border-radius:14px;padding:36px;display:grid;grid-template-columns:1fr 1.1fr;gap:32px;align-items:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;max-width:1200px;margin:0 auto}
+        .cta,.cta *{box-sizing:border-box}.cta__title{margin:0 0 12px;font-size:28px;line-height:1.15;letter-spacing:-.01em}.cta__lead{margin:0;color:#6b6b6b;font-size:15px;max-width:420px}
+        .cta__form,.cta__row{display:grid;gap:14px}.cta__row{grid-template-columns:1fr 1fr}.cta__input{width:100%;min-width:0;padding:12px 14px;border:1px solid #d9d9d6;border-radius:10px;background:white;font-size:15px;color:#1b1b1b}.cta__input:focus{outline:none;border-color:#e5322d;box-shadow:0 0 0 3px rgba(229,50,45,.12)}.cta__input::placeholder{color:#9a9a97}
+        .cta__consent{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:#6b6b6b;line-height:1.4}.cta__consent input{margin-top:3px;width:16px;height:16px;accent-color:#e5322d;flex:none}.cta__consent a{color:inherit;text-decoration:underline}
+        .cta__submit{border:0;cursor:pointer;background:#e5322d;color:white;font-size:15px;font-weight:600;padding:14px 20px;border-radius:999px}.cta__submit:hover{background:#c92520}.cta__submit:active{transform:translateY(1px)}.cta__note{margin:0;font-size:12px;color:#6b6b6b}.cta__success:empty{display:none}.cta__form.is-sent>:not(.cta__success){display:none}.cta__form.is-sent .cta__success{background:#e8f5e9;color:#1b5e20;border:1px solid #b7dfb9;padding:12px 14px;border-radius:10px;font-size:14px}
+        @media(max-width:900px){.cta{grid-template-columns:1fr;padding:28px}}@media(max-width:520px){.cta__row{grid-template-columns:1fr}.cta__title{font-size:23px}}
+    </style>
+    <style>
+        .callback-inner.order-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+        .order-layout .section-title{margin:0 0 16px;text-wrap:balance}.order-layout p{margin:0}.order-layout .order-lead{max-width:57.2ch;font-size:14px;line-height:1.5;color:#505964}
+        #orderCtaForm,#orderCtaForm .callback-fields{display:grid;gap:12px;min-width:0}#orderCtaForm .callback-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+        #orderCtaForm :is(input,textarea,button,label){font-family:inherit}#orderCtaForm .callback-fields input{min-width:0}#orderCtaForm .callback-submit{justify-self:start;width:auto}
+        .callback-inner.order-layout{padding:36px 34px;column-gap:clamp(24px,4vw,54px)}
+        #orderCtaForm .callback-fields :is(input,textarea){box-sizing:border-box;padding:12px 14px;border:1px solid #c8cdd1;border-radius:10px;background:#fff;color:#222936;font-size:14px;line-height:1.45}
+        #orderCtaForm .callback-fields :is(input,textarea):focus-visible{outline:2px solid #00899f;outline-offset:1px}#orderCtaForm textarea{min-height:76px}
+        #orderCtaForm .callback-consent,#orderCtaForm small{font-size:12px;line-height:1.45;color:#505964}#orderCtaForm .callback-consent{gap:10px}#orderCtaForm .callback-consent input{flex-basis:16px;width:16px;height:16px}
+        #orderCtaForm .callback-submit{padding:12px 24px;min-height:44px;font-family:inherit;font-size:14px;font-weight:500;line-height:1.45;text-transform:uppercase}
+        @media(max-width:900px){.callback-inner.order-layout{grid-template-columns:1fr;gap:22px}}@media(max-width:520px){.callback-inner.order-layout{padding:24px 18px}#orderCtaForm .callback-fields{grid-template-columns:1fr}#orderCtaForm .callback-fields :is(input,textarea){font-size:16px}}
+    </style>
+    <style>
+        #orderCtaForm :is([name="example_url"],[name="wish"])::placeholder{color:#707780;opacity:1}
+        @media(min-width:901px){.order-layout .order-lead{font-size:16px}}
+        @media(max-width:900px){
+            #order-cta-title{text-wrap:wrap}
+            #order-cta-title br{display:none}
+            #orderCtaForm :is([name="example_url"],[name="wish"])::placeholder{font-size:13px}
+        }
+    </style>
+    <section class="callback-section" aria-labelledby="order-cta-title"><div class="callback-inner order-layout">
+        <div><h2 id="order-cta-title" class="section-title">Какой сайт вы хотите <br>получить?</h2>
+            <p class="order-lead">Вставьте ссылку на пример, который вам нравится, и коротко опишите, что в нём цепляет. Это поможет мне подготовить прототип будущего сайта.</p></div>
+        <form id="orderCtaForm" action="send.php" method="post" data-lead="prototype">
+            <div class="callback-fields"><input type="url" name="example_url" placeholder="Ссылка на пример сайта" aria-label="Ссылка на пример сайта" autocomplete="url" pattern="https?://.+" required>
+                <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" aria-label="Телефон" autocomplete="tel" required>
+                <textarea class="callback-example" name="wish" rows="2" aria-label="Что вам нравится в примере" placeholder="Нравится дизайн, структура, мобильная версия, набор инструментов и т.д."></textarea></div>
+            <label class="callback-consent"><input type="checkbox" name="consent" required><span>Я ознакомлен(а) с <a href="#contacts">политикой обработки персональных данных</a> и даю согласие на их обработку.</span></label>
+            <button class="callback-submit" type="submit">Хочу так же</button><small>Свяжусь с вами в ближайшее время.</small>
+            <div class="cta__success" role="status"></div>
+        </form></div>
     </section>
 
     <!-- БЛОК 5 (СВЕТЛАЯ ТЕМА — LIGHT): ТАРИФЫ И СТОИМОСТЬ -->
@@ -3905,6 +3995,69 @@
             <h2 class="section-title reveal">Форматы запуска вашего проекта</h2>
             <p class="section-lead section-lead-roomy reveal">Запускаем проект без долгих согласований и лишней бумажной волокиты: обсудили задачу, зафиксировали условия и сразу приступили к делу.</p>
 
+            <style>
+              #launch-formats {display:none}
+              @media screen {
+                #launch-formats:not(:empty) ~ .pricing-grid {display:none}
+                #launch-formats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+                #launch-formats article {--ink:#1b5a66;--soft:#dff0f2;--btn:#4fd1d9;position:relative;overflow:hidden;background:white;color:#12232b;border:1px solid #d6dcdd;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px;transition:transform .25s,box-shadow .25s}
+                #launch-formats article::after {content:'';position:absolute;right:8px;top:8px;width:10px;height:10px;border-top:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:0 4px 0 0}
+                #launch-formats article:is(:hover,:focus-within) {transform:translateY(-2px);box-shadow:0 10px 28px #0f3b451b;border-color:var(--ink)}
+                #launch-formats small {align-self:flex-start;border-radius:20px;padding:4px 10px;background:var(--soft);color:var(--ink);font-size:12px;font-weight:700;text-transform:uppercase}
+                #launch-formats h3 {font-size:17px;line-height:1.25;margin:0} #launch-formats strong {font-size:18px;color:var(--ink)}
+                #launch-formats ul {margin:4px 0 12px;padding-left:1.1em;color:#52676e;font-size:15px;line-height:1.5;list-style:disc}
+                #launch-formats :is(button,a) {margin-top:auto;text-align:center;border:0;border-radius:24px;padding:11px 16px;font:inherit;font-weight:700;font-size:15px;background:var(--btn);color:#0f2f37;text-decoration:none;cursor:pointer}
+                #launch-formats .gold {--ink:#7a5d16;--soft:#f6edd6;--btn:#e8cf8a;border-color:#c9a24a;grid-column:2}
+              }
+              @media(min-width:701px) and (max-width:900px){#launch-formats {grid-template-columns:repeat(2,minmax(0,1fr))}#launch-formats .gold {grid-column:auto}}
+              @media(max-width:700px){#launch-formats {grid-template-columns:minmax(0,1fr)}#launch-formats .gold {grid-column:auto}}
+            </style>
+            <div id="launch-formats" aria-label="Форматы запуска"></div>
+            <script>
+            (()=>{
+              const grid=document.getElementById('launch-formats');
+              const tools=document.querySelector('.specialization-desktop-cards');
+              function scrollToTools(target=tools){
+                const header=document.querySelector('header');
+                const inset=(header?.getBoundingClientRect().height || 80)+16;
+                window.scrollTo({top:window.scrollY+target.getBoundingClientRect().top-inset,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+              }
+              let requestedTool;
+              function revealTool(){if(requestedTool)tools.contentWindow.postMessage({openProjectTool:requestedTool},location.protocol==='file:'?'*':location.origin);}
+              tools.addEventListener('load',revealTool);
+              const rows=[
+                ['Сайты','Сайт-визитка / Квиз','от 10 000 ₽','Одностраничник или квиз','Контакты и описание услуги','Форма заявки'],
+                ['Сайты','Лендинг / WordPress','от 10 000 ₽','Продающий одностраничник','Компактный сайт услуг','Базовая настройка'],
+                ['Сайты','Сайт-каталог','от 25 000 ₽','Витрина товаров или услуг','Фильтры подбора','Карточки товаров'],
+                ['Сайты','Корпоративный портал','от 40 000 ₽','Разделы услуг и кейсы','Блог','SEO-структура'],
+                ['Сайты','Интернет-магазин','от 50 000 ₽','Корзина и онлайн-оплата','Доставка','Синхронизация с 1С'],
+                ['Сайты','Личный кабинет / B2B','от 35 000 ₽','История заказов','Документы','Персональные цены'],
+                ['Аудит','Аудит текущего сайта','Бесплатно','Конверсия и мобильная версия','Скорость загрузки','Ошибки форм заявок'],
+                ['Аудит','Аудит Яндекс.Директа и SEO','Бесплатно','Куда уходит рекламный бюджет','Почему сайт не в топе','План исправлений'],
+                ['Продвижение','Трафик и SEO','от 15 000 ₽','Яндекс.Директ (Поиск + РСЯ)','SEO по регионам','Карты, 2ГИС, Авито'],
+                ['Комплекс','Золотой пакет','Индивидуально','Сайт под задачу','Аудит и аналитика','Продвижение и трафик','CRM и учёт заявок']
+              ];
+              for(const [badge,name,price,...items] of rows){
+                const card=document.createElement('article');
+                if(badge!=='Комплекс')card.style.setProperty('--btn',{'Сайты':'#68cfe9','Аудит':'#aba9ec','Продвижение':'#82b8ed'}[badge]);
+                const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
+                add(card,'small',badge);add(card,'h3',name);add(card,'strong',price);
+                const list=add(card,'ul','');items.forEach(t=>add(list,'li',t));
+                if(badge==='Комплекс'){card.className='gold';add(card,'a','Хочу так').href='#contact-request';}
+                else if(name==='Сайт-визитка / Квиз'){const btn=add(card,'button','Калькулятор');btn.type='button';btn.onclick=()=>{requestedTool='calc';tools.loading='eager';tools.src='specialization/cards.html?open=calc&visit='+Date.now();tools.focus({preventScroll:true});scrollToTools();};}
+                else {const [label,key]=badge==='Сайты'?['Калькулятор','calc']:badge==='Аудит'?['Пройти аудит','audit']:['Собрать план','plan'];const btn=add(card,'button',label);btn.type='button';btn.onclick=()=>{requestedTool=key;tools.loading='eager';scrollToTools();revealTool();};}
+                const button=card.querySelector('button');
+                if(button){const desktopClick=button.onclick;button.onclick=()=>{
+                  if(!matchMedia('(max-width:700px)').matches){desktopClick();return;}
+                  const page=badge==='Сайты'?'carweb54-block-01-calc.html':badge==='Аудит'?'carweb54-block-02-audit.html':'carweb54-block-03-funnel.html';
+                  const frame=document.querySelector(`.specialization-mobile iframe[src$="/${page}"]`);
+                  const panel=frame.closest('details');panel.open=true;frame.loading='eager';
+                  requestAnimationFrame(()=>scrollToTools(panel.querySelector('summary')));
+                };}
+                grid.append(card);
+              }
+            })();
+            </script>
             <div class="pricing-grid">
                 <div class="price-card reveal">
                     <div>
@@ -4588,60 +4741,33 @@
     </div>
   </div>
 
-  <!-- Лента всех 7 отзывов в одну горизонтальную линию -->
+  <style>#reviews .reviews-stage::after{bottom:var(--review-scrollbar,0px)}</style>
   <div class="reviews-stage"><div class="cw-reviews-track" id="reviewsTrack">
     
-    <!-- Отзыв 1 (скрин 1 - верхний) -->
+    <!-- Отзыв 7 (скрин 4) -->
     <article class="cw-rev-card">
       <div>
         <div class="cw-rev-top">
           <div class="cw-avatar">А</div>
           <div class="cw-author-info">
-            <div class="cw-author-name">ООО «АС Клей»</div>
-            <div class="cw-rev-meta">17 ноября · Авито</div>
+            <div class="cw-author-name">Алеся Л.</div>
+            <div class="cw-rev-meta">9 декабря 2026 · 2ГИС</div>
           </div>
         </div>
         <div class="cw-stars-row">
           <span class="cw-stars">★★★★★</span>
-          <span class="cw-deal-tag">Сделка состоялась · Сайты и SEO</span>
+          <span class="cw-deal-tag">Подтвержденный отзыв</span>
         </div>
         <p class="cw-rev-text">
-          Антон как специалист по созданию сайтов сразу понял мою задачу. Сразу озвучил цену и срок реализации. Работал по договору. Строго по техзаданию. Сайт получился даже лучше, чем планировался изначально, с анимацией и быстрой загрузкой. Мы продолжим работать...
+          Ребята оперативно помогли сделать сайт. Все работает, спасибо! Рекомендую!
         </p>
       </div>
       <div class="cw-reply-box">
         <div class="cw-reply-head">
           <span>CarWeb54 · Ответ компании</span>
-          <span>17 ноября</span>
+          <span>9 декабря</span>
         </div>
         <p class="cw-reply-text">Спасибо за сотрудничество!</p>
-      </div>
-    </article>
-
-    <!-- Отзыв 2 (скрин 1 - средний) -->
-    <article class="cw-rev-card">
-      <div>
-        <div class="cw-rev-top">
-          <div class="cw-avatar">С</div>
-          <div class="cw-author-info">
-            <div class="cw-author-name">Сергей Гребенкин</div>
-            <div class="cw-rev-meta">23 сентября · Авито</div>
-          </div>
-        </div>
-        <div class="cw-stars-row">
-          <span class="cw-stars">★★★★★</span>
-          <span class="cw-deal-tag">Сделка состоялась · Сайты и SEO</span>
-        </div>
-        <p class="cw-rev-text">
-          Ответили сразу, созвонились в тот же день. Сделали все быстро и так, как мы это себе представляли. Теперь будем продвигать сайт. Результатом доволен, буду рекомендовать. Спасибо!
-        </p>
-      </div>
-      <div class="cw-reply-box">
-        <div class="cw-reply-head">
-          <span>CarWeb54 · Ответ компании</span>
-          <span>23 сентября</span>
-        </div>
-        <p class="cw-reply-text">Спасибо! Приятно иметь дело с клиентами, которые хорошо понимают, что хотят.</p>
       </div>
     </article>
 
@@ -4672,57 +4798,57 @@
       </div>
     </article>
 
-    <!-- Отзыв 4 (скрин 2 - верхний) -->
+    <!-- Отзыв 2 (скрин 1 - средний) -->
     <article class="cw-rev-card">
       <div>
         <div class="cw-rev-top">
-          <div class="cw-avatar">П</div>
+          <div class="cw-avatar">С</div>
           <div class="cw-author-info">
-            <div class="cw-author-name">Полина Л.</div>
-            <div class="cw-rev-meta">11 декабря 2026 · 2ГИС</div>
+            <div class="cw-author-name">Сергей Гребенкин</div>
+            <div class="cw-rev-meta">23 сентября · Авито</div>
           </div>
         </div>
         <div class="cw-stars-row">
           <span class="cw-stars">★★★★★</span>
-          <span class="cw-deal-tag">Подтвержденный отзыв</span>
+          <span class="cw-deal-tag">Сделка состоялась · Сайты и SEO</span>
         </div>
         <p class="cw-rev-text">
-          Нашему старому сайту давно требовалось обновление — он устарел и плохо работал со смартфонов. Обратились сюда за редизайном.
+          Ответили сразу, созвонились в тот же день. Сделали все быстро и так, как мы это себе представляли. Теперь будем продвигать сайт. Результатом доволен, буду рекомендовать. Спасибо!
         </p>
       </div>
       <div class="cw-reply-box">
         <div class="cw-reply-head">
           <span>CarWeb54 · Ответ компании</span>
-          <span>11 декабря</span>
+          <span>23 сентября</span>
         </div>
-        <p class="cw-reply-text">Всегда рад помочь!</p>
+        <p class="cw-reply-text">Спасибо! Приятно иметь дело с клиентами, которые хорошо понимают, что хотят.</p>
       </div>
     </article>
 
-    <!-- Отзыв 5 (скрин 2 - нижний / скрин 3 - верхний) -->
+    <!-- Отзыв 1 (скрин 1 - верхний) -->
     <article class="cw-rev-card">
       <div>
         <div class="cw-rev-top">
-          <div class="cw-avatar">Л</div>
+          <div class="cw-avatar">А</div>
           <div class="cw-author-info">
-            <div class="cw-author-name">Лариса Сайфуллина</div>
-            <div class="cw-rev-meta">9 декабря 2026 · 2ГИС</div>
+            <div class="cw-author-name">ООО «АС Клей»</div>
+            <div class="cw-rev-meta">17 ноября · Авито</div>
           </div>
         </div>
         <div class="cw-stars-row">
           <span class="cw-stars">★★★★★</span>
-          <span class="cw-deal-tag">Подтвержденный отзыв</span>
+          <span class="cw-deal-tag">Сделка состоялась · Сайты и SEO</span>
         </div>
         <p class="cw-rev-text">
-          Сделали все в соответствии с поставленной задачей. Качественно, аккуратно и в оговоренные сроки. Спасибо. Смело рекомендую.
+          Антон как специалист по созданию сайтов сразу понял мою задачу. Сразу озвучил цену и срок реализации. Работал по договору. Строго по техзаданию. Сайт получился даже лучше, чем планировался изначально, с анимацией и быстрой загрузкой. Мы продолжим работать...
         </p>
       </div>
       <div class="cw-reply-box">
         <div class="cw-reply-head">
           <span>CarWeb54 · Ответ компании</span>
-          <span>9 декабря</span>
+          <span>17 ноября</span>
         </div>
-        <p class="cw-reply-text">Приятно иметь дело с человеком, понимающим свои желания)</p>
+        <p class="cw-reply-text">Спасибо за сотрудничество!</p>
       </div>
     </article>
 
@@ -4753,13 +4879,13 @@
       </div>
     </article>
 
-    <!-- Отзыв 7 (скрин 4) -->
+    <!-- Отзыв 5 (скрин 2 - нижний / скрин 3 - верхний) -->
     <article class="cw-rev-card">
       <div>
         <div class="cw-rev-top">
-          <div class="cw-avatar">А</div>
+          <div class="cw-avatar">Л</div>
           <div class="cw-author-info">
-            <div class="cw-author-name">Алеся Л.</div>
+            <div class="cw-author-name">Лариса Сайфуллина</div>
             <div class="cw-rev-meta">9 декабря 2026 · 2ГИС</div>
           </div>
         </div>
@@ -4768,7 +4894,7 @@
           <span class="cw-deal-tag">Подтвержденный отзыв</span>
         </div>
         <p class="cw-rev-text">
-          Ребята оперативно помогли сделать сайт. Все работает, спасибо! Рекомендую!
+          Сделали все в соответствии с поставленной задачей. Качественно, аккуратно и в оговоренные сроки. Спасибо. Смело рекомендую.
         </p>
       </div>
       <div class="cw-reply-box">
@@ -4776,12 +4902,64 @@
           <span>CarWeb54 · Ответ компании</span>
           <span>9 декабря</span>
         </div>
-        <p class="cw-reply-text">Спасибо за сотрудничество!</p>
+        <p class="cw-reply-text">Приятно иметь дело с человеком, понимающим свои желания)</p>
+      </div>
+    </article>
+
+    <!-- Отзыв 4 (скрин 2 - верхний) -->
+    <article class="cw-rev-card">
+      <div>
+        <div class="cw-rev-top">
+          <div class="cw-avatar">П</div>
+          <div class="cw-author-info">
+            <div class="cw-author-name">Полина Л.</div>
+            <div class="cw-rev-meta">11 декабря 2026 · 2ГИС</div>
+          </div>
+        </div>
+        <div class="cw-stars-row">
+          <span class="cw-stars">★★★★★</span>
+          <span class="cw-deal-tag">Подтвержденный отзыв</span>
+        </div>
+        <p class="cw-rev-text">
+          Нашему старому сайту давно требовалось обновление — он устарел и плохо работал со смартфонов. Обратились сюда за редизайном.
+        </p>
+      </div>
+      <div class="cw-reply-box">
+        <div class="cw-reply-head">
+          <span>CarWeb54 · Ответ компании</span>
+          <span>11 декабря</span>
+        </div>
+        <p class="cw-reply-text">Всегда рад помочь!</p>
+      </div>
+    </article>
+
+    <article class="cw-rev-card">
+      <div>
+        <div class="cw-rev-top"><div class="cw-avatar">В</div><div class="cw-author-info">
+          <div class="cw-author-name">Вячеслав О.</div><div class="cw-rev-meta">15 декабря 2026 · 2ГИС</div>
+        </div></div>
+        <div class="cw-stars-row"><span class="cw-stars" aria-label="5 из 5">★★★★★</span></div>
+        <p class="cw-rev-text">Сделали сайт быстро и качественно. Дизайн стильный, а главное — удобный: клиенты сразу находят контакты и каталог. Рекомендую!</p>
+      </div>
+      <div class="cw-reply-box"><div class="cw-reply-head"><span>CarWeb54 · Ответ компании</span><span>15 декабря 2026</span></div>
+        <p class="cw-reply-text">Спасибо за отзыв! Обращайтесь!</p>
+      </div>
+    </article>
+    <article class="cw-rev-card">
+      <div>
+        <div class="cw-rev-top"><div class="cw-avatar">А</div><div class="cw-author-info">
+          <div class="cw-author-name">Артем М</div><div class="cw-rev-meta">15 декабря 2026 · 2ГИС</div>
+        </div></div>
+        <div class="cw-stars-row"><span class="cw-stars" aria-label="5 из 5">★★★★★</span></div>
+        <p class="cw-rev-text">Обращался за созданием сайта для своего бизнеса. Понравилось, что работа шла четко по плану - согласовали прототип, дизайн, все сверстали и настроили. Сайт отлично открывается на компьютере и телефоне. Приятно работать с профи, буду обращаться еще.</p>
+      </div>
+      <div class="cw-reply-box"><div class="cw-reply-head"><span>CarWeb54 · Ответ компании</span><span>15 декабря 2026</span></div>
+        <p class="cw-reply-text">Отлично поработали! Спасибо!</p>
       </div>
     </article>
 
   </div>
-</div><p style="text-align:center;margin:24px auto 0"><a class="btn-pill-red" href="#contacts">ОСТАВИТЬ ОТЗЫВ</a></p></section><script>(()=>{const t=document.querySelector('#reviewsTrack'),cards=[...t.querySelectorAll('.cw-rev-card')],prev=document.querySelector('#revPrev'),next=document.querySelector('#revNext');let active=0;function delta(c){const b=c.getBoundingClientRect(),r=t.getBoundingClientRect();return b.left+b.width/2-r.left-r.width/2}function sync(){active=cards.reduce((a,c,i)=>Math.abs(delta(c))<Math.abs(delta(cards[a]))?i:a,0);cards.forEach((c,i)=>c.classList.toggle('current',i===active));prev.disabled=active===0;next.disabled=active===cards.length-1}function go(i,instant){t.scrollBy({left:delta(cards[i]),behavior:instant||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}prev.onclick=()=>go(Math.max(0,active-1));next.onclick=()=>go(Math.min(cards.length-1,active+1));t.addEventListener('scroll',sync,{passive:true});go(1,true);sync();new ResizeObserver(()=>{go(active,true);sync()}).observe(t)})();</script><style>.cw-contacts-wrap {
+</div><p style="text-align:center;margin:24px auto 0"><a class="btn-pill-red" href="#contacts">ОСТАВИТЬ ОТЗЫВ</a></p></section><script>(()=>{const t=document.querySelector('#reviewsTrack'),cards=[...t.querySelectorAll('.cw-rev-card')],prev=document.querySelector('#revPrev'),next=document.querySelector('#revNext');let active=0;function delta(c){const b=c.getBoundingClientRect(),r=t.getBoundingClientRect();return b.left+b.width/2-r.left-r.width/2}function sync(){active=cards.reduce((a,c,i)=>Math.abs(delta(c))<Math.abs(delta(cards[a]))?i:a,0);cards.forEach((c,i)=>c.classList.toggle('current',i===active));prev.disabled=active===0;next.disabled=active===cards.length-1}function go(i,instant){t.scrollBy({left:delta(cards[i]),behavior:instant||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}prev.onclick=()=>go(Math.max(0,active-1));next.onclick=()=>go(Math.min(cards.length-1,active+1));t.addEventListener('scroll',sync,{passive:true});go(0,true);sync();new ResizeObserver(()=>{go(active,true);sync()}).observe(t)})();</script><style>.cw-contacts-wrap {
     max-width: 1280px;
     width: 100%;
     margin: 0 auto;
@@ -5144,7 +5322,21 @@
     }
   }
 #contacts.cw-contacts-wrap{font-family:inherit;padding:clamp(36px,5vw,80px) clamp(16px,3vw,40px);color:#f1f5f9;background:#101318}#contacts .cw-contacts-intro{grid-column:1/-1}#contacts .cw-c-subtitle{max-width:none;margin-bottom:0}#contacts .cw-form-title{font-family:inherit}#contacts .cw-contacts-intro .section-title{margin-top:8px}</style><section class="cw-contacts-wrap" id="contacts" data-theme="dark">
-  <div class="cw-contacts-intro"><div class="cw-eyebrow">НАШИ ПРЕДСТАВИТЕЛЬСТВА</div>
+  <style>
+    @media (min-width:701px) {
+      #reviews.cw-reviews-section {box-sizing:border-box;width:100%;max-width:1280px;margin-inline:auto;padding-inline:calc(clamp(16px,3vw,40px) + 1px)}
+      #reviews > * {max-width:none}
+    }
+  </style>
+  <script>
+    (() => {
+      const track = document.getElementById('reviewsTrack');
+      const alignFrame = () => track.parentElement.style.setProperty('--review-scrollbar', (track.offsetHeight - track.clientHeight) + 'px');
+      alignFrame();
+      new ResizeObserver(alignFrame).observe(track);
+    })();
+  </script>
+  <div class="cw-contacts-intro"><div class="cw-eyebrow">CARWEB54 / НАШИ ПРЕДСТАВИТЕЛЬСТВА</div>
     <h2 class="section-title">Контакты</h2>
     <p class="cw-c-subtitle">Работаем с клиентами по всей России — выберите удобный регион или напишите нам.</p></div><!-- Левая колонка: Наши представительства и контакты -->
   <div>
@@ -5187,7 +5379,7 @@
           </div>
         </div>
         <div class="cw-phones-row">
-          <style>#contacts .cw-contacts-intro .cw-eyebrow{font-size:16px}</style>
+          <style>#contacts .cw-contacts-intro .cw-eyebrow{font-size:11px}</style>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <a href="#contact-details" data-contact="dGVsOis3OTkxODc2NzAwNg==" class="cw-contact-line">
             <span><span data-contact-text="KzcgOTkxIDg3NiA3MDA2">Показать номер</span></span>
@@ -5268,7 +5460,7 @@
     <h3 class="section-title">Свяжитесь с нами</h3>
     <p class="cw-form-note">Оставьте заявку — мы обсудим ваш проект и предложим решение</p>
 
-    <form onsubmit="event.preventDefault();location.href=atob('bWFpbHRvOmluZm9AY2Fyd2ViNTQucnU=')+'?subject='+encodeURIComponent('Заявка с сайта CARWEB54')+'&amp;body='+encodeURIComponent(Array.from(this.querySelectorAll('[name]'),el=>el.placeholder+': '+el.value).join('\n'));">
+      <form id="contact-request" style="scroll-margin-top:100px" action="send.php" method="post" data-lead="contact">
       <div class="cw-field">
         <input type="text" class="cw-input" name="activity" placeholder="Вид вашей деятельности" required>
       </div>
@@ -5362,14 +5554,14 @@
                     <li class="audit-search-detail">Видимость в поиске, качество текстов</li>
                 </ul>
                 <strong>Диагностика<br>вашего проекта</strong></aside>
-            <form class="audit-form">
+            <form class="audit-form" action="send.php" method="post" data-lead="audit">
                 <h2 id="audit-heading">Оставить заявку</h2>
                 <label>Адрес вашего сайта<input name="website" inputmode="url" autocomplete="url" placeholder="example.ru" required></label>
                 <label>Ваш телефон<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="+7 (9XX) XXX-XX-XX" title="Введите номер в формате +7 (9XX) XXX-XX-XX" pattern="\+7 \(9[0-9]{2}\) [0-9]{3}-[0-9]{2}-[0-9]{2}" required></label>
                 <label>Комментарий<textarea name="comment" rows="2" placeholder="На чем сделать главный акцент при проверке"></textarea></label>
                 <label class="audit-consent"><input type="checkbox" name="consent" required>Подтверждаю согласие на обработку персональных данных и принимаю условия политики конфиденциальности.</label>
                 <button type="submit" class="btn-pill-red">Запросить аудит</button>
-                <small role="status"><span class="audit-demo-note">Демонстрационная форма. Отправка заявки пока не подключена.</span></small>
+                <small role="status"></small>
             </form>
         </div>
     </dialog>
@@ -5479,10 +5671,6 @@
             document.querySelector('#audit-open').onclick = () => audit.showModal();
             audit.querySelector('.audit-close').onclick = () => audit.close();
             audit.addEventListener('click', e => { if (e.target === audit) audit.close(); });
-            audit.querySelector('form').onsubmit = e => {
-                e.preventDefault();
-                audit.querySelector('[role=status]').textContent = 'Заявка не отправлена: это демонстрационный прототип.';
-            };
             function lightEdge(e) {
                 if (window.matchMedia('(max-width:800px)').matches) return;
                 if (document.documentElement.classList.contains('readable') || reducedMotion.matches) return;
@@ -5526,14 +5714,39 @@
                 for (const prop of ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing']) nav.style[prop] = style[prop];
             };
             drawerTop.querySelector('a').onclick = () => drawer.close();
-            navigation.querySelectorAll('a').forEach(link => drawer.querySelector('nav').append(link.cloneNode(true)));
+            const drawerNav = drawer.querySelector('nav');
+            for (const item of navigation.children) {
+                const link = item.querySelector('a').cloneNode(true);
+                if (!item.classList.contains('nav-drop')) {
+                    drawerNav.append(link);
+                    continue;
+                }
+                const group = document.createElement('div');
+                group.className = 'drawer-group';
+                const submenu = item.querySelector('div').cloneNode(true);
+                submenu.className = 'drawer-submenu';
+                submenu.id = 'drawer-' + link.hash.slice(1);
+                link.setAttribute('aria-controls', submenu.id);
+                link.setAttribute('aria-expanded', 'false');
+                link.onclick = event => {
+                    if (!(event.pointerType === 'touch' || (event.detail && matchMedia('(hover:none)').matches)) || link.getAttribute('aria-expanded') === 'true') return;
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    drawerNav.querySelectorAll('a[aria-expanded]').forEach(a => a.setAttribute('aria-expanded', String(a === link)));
+                };
+                group.append(link, submenu);
+                drawerNav.append(group);
+            }
             menuTrigger.setAttribute('aria-controls', drawer.id);
             menuTrigger.addEventListener('click', () => { syncDrawerFont(); drawer.show(); setMenu(true); });
             document.addEventListener('click', event => {
                 if (drawer.open && !drawer.contains(event.target) && !menuTrigger.contains(event.target)) drawer.close();
             });
             drawer.addEventListener('keydown', event => { if (event.key === 'Escape') drawer.close(); });
-            drawer.addEventListener('close', () => setMenu(false));
+            drawer.addEventListener('close', () => {
+                drawerNav.querySelectorAll('a[aria-expanded]').forEach(a => a.setAttribute('aria-expanded', 'false'));
+                setMenu(false);
+            });
             drawer.querySelector('.drawer-close').onclick = () => drawer.close();
             const mobileContacts = matchMedia('(max-width:700px)');
             function syncContactLinks() {
@@ -5548,7 +5761,7 @@
             });
             matchMedia('(max-width:1024px)').addEventListener('change', event => { if (!event.matches && drawer.open) drawer.close(); });
             document.addEventListener('click', event => {
-                if (!menuTrigger.contains(event.target) && (!navigation.contains(event.target) || event.target.closest('a'))) setMenu(false);
+                if (!drawer.contains(event.target) && !menuTrigger.contains(event.target) && (!navigation.contains(event.target) || event.target.closest('a'))) setMenu(false);
             });
             document.addEventListener('keydown', event => {
                 if (event.key === 'Escape' && menuTrigger.getAttribute('aria-expanded') === 'true') { setMenu(false); menuTrigger.focus(); }
@@ -5665,6 +5878,20 @@
             };
             const legacyCard = firstCase.nextElementSibling;
             const caseCopy = {
+                3: {
+                    title: 'Подбор и проверка авто',
+                    url: 'https://kazakov-expert.ru',
+                    description: 'Создан адаптивный сайт для импорта автомобилей с интерактивным квиз-подбором, каталогом реальных кейсов из Telegram, пошаговой схемой покупки, блоком отзывов, формой заявки.',
+                    before: ['20%', 'заявок из соцсетей'],
+                    after: ['50%', 'обращений через сайт']
+                },
+                4: {
+                    title: 'Услуги эвакуатора',
+                    url: 'https://gta-auto.ru/evakuator',
+                    description: 'Реализованы калькулятор стоимости эвакуации, возможность быстрой связи с диспетчером. Страница создана как лендинг для нового вида услуг',
+                    before: ['', 'Идея'],
+                    after: ['', 'Лендинг с калькулятором и геометкой']
+                },
                 5: {
                     title: 'Косметологическая клиника',
                     url: 'https://codeclinic.ru',
@@ -5702,16 +5929,25 @@
                 },
                 10: {
                     title: 'Выкуп и импорт автомобилей',
+                    url: 'https://gta-auto.ru',
                     description: 'Собрали мобильный лэндинг с расчетом стоимости по фото и отправкой в мессенджер.',
                     before: ['1 850 ₽', 'Цена обращения из Директа'],
                     after: ['620 ₽', 'Снизили стоимость лида в 3 раза']
+                },
+                11: {
+                    title: 'Интернет-магазин автоэлектроники',
+                    url: 'https://bosman-auto.ru',
+                    before: ['1,5%', 'Конверсия старого сайта'],
+                    after: ['+100%', 'Конверсия | доля прямых заказов +40%'],
+                    description: 'Современный сайт для фирменного магазина BOSMAN AUTO. Удобный каталог автоэлектроники с ценами и корзиной. Личный кабинет, сравнение товаров и заявка на опт — клиенты приходят с сайта.',
+                    mobileDescription: 'Современный сайт для фирменного магазина. Удобный каталог автоэлектроники с ценами и корзиной. Личный кабинет.'
                 }
             };
             for (let number = 2; number <= 11; number += 1) {
                 const caseTemplate = document.getElementById(number === 2 ? 'case-aristo-template' : 'case-template');
                 const row = caseTemplate.content.firstElementChild.cloneNode(true);
                 row.id = `case-video-${number}`;
-                const category = {5:'medicine',6:'trade',7:'buyout',8:'service',9:'medicine',10:'buyout trade'}[number];
+                const category = {3:'buyout',4:'buyout',5:'medicine',6:'trade',7:'buyout',8:'service',9:'medicine',10:'buyout trade',11:'buyout trade'}[number];
                 if(category)row.dataset.category=category;
                 const source = row.querySelector('.case-card');
                 const card = cardTemplate.cloneNode(true);
@@ -5725,9 +5961,9 @@
                     card.querySelector(`.${side} .metric-desc`).textContent = label?.nextSibling?.textContent.trim() || 'Данные не указаны';
                 }
                 const copy = caseCopy[number];
-                if (number >= 5 && number <= 10) {
+                if (number >= 3 && number <= 11) {
                     const video = document.createElement('video');
-                    video.width = [1128, 1022, 1032, 982, 930, 982][number - 5];
+                    video.width = [1052, 1102, 1128, 1022, 1032, 982, 930, 982, 1066][number - 3];
                     video.height = 480;
                     video.muted = video.defaultMuted = true;
                     video.controls = video.loop = video.playsInline = true;
@@ -5739,6 +5975,15 @@
                 if (copy) {
                     card.querySelector('h3').textContent = copy.title;
                     description.textContent = copy.description;
+                    if (copy.mobileDescription) {
+                        const desktop = document.createElement('span');
+                        desktop.className = 'bosman-desktop';
+                        desktop.textContent = copy.description;
+                        const mobile = document.createElement('span');
+                        mobile.className = 'bosman-mobile';
+                        mobile.textContent = copy.mobileDescription;
+                        description.replaceChildren(desktop, mobile);
+                    }
                     if (copy.url) {
                         const link = document.createElement('a');
                         link.className = 'case-browser-address';
@@ -5749,6 +5994,10 @@
                         row.querySelector('.case-browser-address').replaceWith(link);
                     }
                     for (const side of ['before', 'after']) {
+                        if (!copy[side]) {
+                            card.querySelector('.case-compare').remove();
+                            break;
+                        }
                         const [value, caption] = copy[side];
                         const text = card.querySelector(`.${side} .metric-desc`);
                         if (value) {
@@ -5968,7 +6217,48 @@
                     const prev = track.closest('.process-track-wrap').querySelector('.process-arrow-prev');
                     const next = track.closest('.process-track-wrap').querySelector('.process-arrow-next');
                     let index = n + Math.floor(n / 2); // start at the middle copy's first card slot
-                    function center() { return track.getBoundingClientRect().left + track.clientWidth / 2; }
+                    const dots = document.createElement('div');
+                    dots.className = 'process-dots';
+                    wrap.after(dots);
+                    source.forEach((card,i) => {
+                        const button = document.createElement('button');
+                        button.type = 'button'; button.setAttribute('aria-label',card.querySelector('.tech-tag').textContent);
+                            button.onclick = () => goTo(i-mod(targetIndex ?? activeIndex(),n)); dots.append(button);
+                    });
+                    let targetIndex=null, settleTimer;
+                    let holdUntil=0, lastBoundary=-1;
+                    function center() { const r=frame.getBoundingClientRect(); return r.left+r.width/2; }
+                    function distance(i) { const r=cards[i].getBoundingClientRect(); return r.left+r.width/2-center(); }
+                    function select(i,instant=false) {
+                        if(!instant) {
+                            const from=targetIndex ?? index;
+                            const logical=mod(from,n), step=i-from;
+                            const outward=(logical===0 && step<0)||(logical===n-1 && step>0);
+                            if(outward && (targetIndex!==null || performance.now()<holdUntil)) return;
+                            if(!outward) i=from+Math.max(-logical,Math.min(n-1-logical,step));
+                        }
+                        if(Math.abs(distance(i))<=1 && targetIndex===null && cards[i].classList.contains('is-active')) return;
+                        targetIndex=i;
+                        track.scrollBy({left:distance(i),behavior:instant || matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+                        scheduleSettle();
+                    }
+                    function scheduleSettle() {
+                        clearTimeout(settleTimer); settleTimer=setTimeout(()=>{
+                            if(mobileTrust.matches || drag) return;
+                            const i=targetIndex ?? activeIndex();
+                            const middle=n+mod(i,n);
+                            const correction=distance(middle);
+                            if(Math.abs(correction)>1) track.scrollBy({left:correction,behavior:'instant'});
+                            index=middle; targetIndex=null;
+                            const centered=Math.abs(distance(index))<=1;
+                            cards.forEach((c,j)=>c.classList.toggle('is-active',centered && j===index));
+                            if(centered && lastBoundary!==index%n) {
+                                lastBoundary=index%n;
+                                holdUntil=(lastBoundary===0 || lastBoundary===n-1)?performance.now()+3000:0;
+                            }
+                            [...dots.children].forEach((b,j)=>b.setAttribute('aria-current',String(j===index%n)));
+                        },120);
+                    }
                     function activeIndex() {
                         const mid = center();
                         let best = index, dist = Infinity;
@@ -5989,6 +6279,7 @@
                         return same;
                     }
                     function goTo(step) {
+                        if(!mobileTrust.matches) { select(Math.max(0,Math.min(cards.length-1,(targetIndex ?? activeIndex())+step))); return; }
                         // Virtual step over the logical set; always ends on the middle copy.
                         const logical = mod(activeIndex(), n);
                         const target = mod(logical + step, n) + n;
@@ -6005,6 +6296,18 @@
                         next.disabled = false;
                     }
                     function syncActive() {
+                        if(!mobileTrust.matches) {
+                            const card=cards[index];
+                            frame.style.top='-4.4px';
+                            frame.style.width=`${card.offsetWidth*1.04+38}px`;
+                            frame.style.height=`${card.offsetHeight*1.04+38}px`;
+                            track.style.paddingTop=`${14.6+card.offsetHeight*.02}px`;
+                            wrap.style.setProperty('--arrow-mid',`${14.6+card.offsetHeight*.52}px`);
+                            const rail=wrap.closest('.process-outer').getBoundingClientRect().top-89.5;
+                            frame.style.setProperty('--pole-top-len',`${frame.getBoundingClientRect().top-rail-.5}px`);
+                            select(n+mod(index,n),true); return;
+                        }
+                        track.style.removeProperty('padding-top'); frame.style.width=`${cards[0].offsetWidth*1.04+38}px`;
                         index = activeIndex();
                         cards.forEach((card, i) => card.classList.toggle('is-active', i === index));
                         const box = cards[index]?.getBoundingClientRect();
@@ -6036,10 +6339,22 @@
                     }
                     prev.addEventListener('click', () => goTo(-1));
                     next.addEventListener('click', () => goTo(1));
-                    track.addEventListener('scroll', () => requestAnimationFrame(syncActive), { passive: true });
+                    track.addEventListener('scroll', () => {
+                        if(mobileTrust.matches) requestAnimationFrame(syncActive);
+                        else { if(Math.abs(distance(index))>1) cards[index].classList.remove('is-active'); scheduleSettle(); }
+                    }, { passive: true });
+                    let wheelAt=-Infinity, dragged=false;
+                    track.addEventListener('wheel',e=>{
+                        if(mobileTrust.matches || e.ctrlKey) return;
+                        const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+                        if(!d) return; e.preventDefault();
+                        if(performance.now()-wheelAt>350) { goTo(Math.sign(d)); wheelAt=performance.now(); }
+                    },{passive:false});
+                    track.addEventListener('click',e=>{ const c=e.target.closest('.process-card'); if(!mobileTrust.matches && c && !dragged) select(cards.indexOf(c)); });
                     window.addEventListener('resize', syncActive);
                     mobileTrust.addEventListener('change', syncActive);
                     track.addEventListener('scrollend', () => {
+                        if(!mobileTrust.matches) { scheduleSettle(); return; }
                         // After settling: fine-tune exactly into the frame, then silently recenter into the middle copy.
                         const best = activeIndex();
                         const box = cards[best].getBoundingClientRect();
@@ -6052,11 +6367,13 @@
                         syncActive();
                     });
                     track.addEventListener('keydown', e => {
-                        if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(index - 1); }
-                        if (e.key === 'ArrowRight') { e.preventDefault(); goTo(index + 1); }
+                        if(mobileTrust.matches)return;
+                        if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(mobileTrust.matches?index-1:-1); }
+                        if (e.key === 'ArrowRight') { e.preventDefault(); goTo(mobileTrust.matches?index+1:1); }
                     });
-                    track.addEventListener('pointerdown', e => { drag = { x: e.clientX, left: track.scrollLeft }; });
-                    track.addEventListener('pointermove', e => { if (drag) track.scrollLeft = drag.left + drag.x - e.clientX; });
+                    track.addEventListener('pointerdown', e => { dragged=false; if(mobileTrust.matches) targetIndex=null; drag = { x: e.clientX, left: track.scrollLeft }; });
+                    track.addEventListener('pointermove', e => { if (drag) { if(Math.abs(e.clientX-drag.x)>4) dragged=true; if(mobileTrust.matches) track.scrollLeft = drag.left + drag.x - e.clientX; } });
+                    track.addEventListener('pointerup',e=>{if(drag && !mobileTrust.matches) { const dx=drag.x-e.clientX; if(Math.abs(dx)>24) { dragged=true; goTo(Math.sign(dx)); } scheduleSettle(); }});
                     ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt => track.addEventListener(evt, () => { drag = null; }));
                     index = recenterTo(activeIndex());
                     syncActive();
@@ -6104,7 +6421,7 @@
 
             /* 5. Фильтрация кейсов До / После */
             const filterBtns = document.querySelectorAll('.filter-btn');
-            document.querySelectorAll('.nav-drop [data-case]').forEach(link=>link.addEventListener('click',()=>document.querySelector(`.filter-btn[data-filter="${link.dataset.case}"]`)?.click()));
+            document.querySelectorAll('.nav-drop [data-case], #mobile-drawer [data-case]').forEach(link=>link.addEventListener('click',()=>document.querySelector(`.filter-btn[data-filter="${link.dataset.case}"]`)?.click()));
             const caseCards = document.querySelectorAll('.cases-grid > [data-category]');
 
             filterBtns.forEach(btn => {
@@ -6183,9 +6500,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const mobile = matchMedia('(max-width: 700px)');
     document.querySelectorAll('.cases-grid [id^="case-video-"] .case-info').forEach(initCase);
     function initCase(info) {
+    const rowId = info.closest('[id^="case-video-"]').id;
+    const description = info.querySelector(':scope > p');
+    const fullDescription = description?.textContent;
     const link = info.querySelector('.case-link');
     const compare = info.querySelector('.case-compare');
-    const parts = info.querySelectorAll('.case-compare, .case-executors');
+    const parts = info.querySelectorAll('.case-compare, .case-link, .case-executors');
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'case-details-toggle';
@@ -6195,6 +6515,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mobile.matches && !open) team.setAttribute('aria-expanded', 'false');
         button.setAttribute('aria-expanded', String(open));
         parts.forEach(el => el.hidden = !open);
+        if (rowId === 'case-video-2' && description) description.textContent = mobile.matches ? fullDescription : 'Премиум-дизайн и статус. Личный кабинет. Каталог объектов по категориям: квартиры, новостройки, дома, коммерция. Форма заявки и интеграция с Яндекс.Метрикой.';
+        if (rowId === 'case-video-9' && description) description.textContent = mobile.matches ? fullDescription : 'Разработка сайта стоматологической клиники в Китае для русских пациентов. Удобный каталог услуг и цен. Форма записи на лечение и онлайн-консультация с переводчиком.';
+        if (rowId === 'case-video-8' && description) description.textContent = mobile.matches ? fullDescription : 'Современный сайт для клининговой компании «Акватория». Удобный каталог услуг с ценами для юридических лиц. Форма быстрого запроса — клиенты приходят с сайта.';
+        if (rowId === 'case-video-7' && description) description.textContent = mobile.matches ? fullDescription : 'Структурированный каталог услуг: пленка, керамика, полировка, шумоизоляция. Форма быстрой записи и онлайн-связь в WhatsApp/Telegram.';
+        if (rowId === 'case-video-1' && description) description.textContent = mobile.matches && !open ? 'Обновление дизайна и структуры. Удобный каталог продукции. Форма быстрого запроса цены.' : fullDescription;
+        if (rowId === 'case-video-3' && description) description.textContent = mobile.matches && !open ? 'Создан адаптивный сайт для импорта автомобилей с интерактивным квиз-подбором, каталогом реальных кейсов из Telegram.' : fullDescription;
     }
     const team = info.querySelector('.case-executors');
     team.addEventListener('pointerenter', event => {
@@ -6282,15 +6608,34 @@ document.addEventListener('DOMContentLoaded', () => {
     </script>
     <script>
         (() => {
-            const form = document.querySelector('.callback-inner');
-            const note = form.querySelector('.callback-note');
-            const top = note.parentElement;
-            const button = form.querySelector('.callback-submit');
-            const mobile = matchMedia('(max-width: 700px)');
-            function placeNote() { if (mobile.matches) button.before(note); else top.append(note); }
-            const phone = form.querySelector('[name="callback-phone"]');
+            const form = document.getElementById('orderCtaForm');
+            for (const lead of document.querySelectorAll('form[data-lead]')) {
+                const consent = lead.querySelector('input[type=checkbox][required]');
+                consent.name = 'consent';
+                const status = lead.querySelector('[role=status]') || lead.appendChild(document.createElement('small'));
+                status.setAttribute('role', 'status');
+                lead.addEventListener('submit', async event => {
+                    event.preventDefault();
+                    const submit = lead.querySelector('button[type=submit]');
+                    if (submit.disabled) return;
+                    const data = new FormData(lead);
+                    data.set('kind', lead.dataset.lead);
+                    submit.disabled = true;
+                    status.textContent = 'Отправляем…';
+                    try {
+                        const response = await fetch(lead.action, {method:'POST', body:data, headers:{'X-CarWeb-Form':'1'}});
+                        const result = await response.json();
+                        if (!response.ok || result.ok !== true) throw new Error(result.error || '');
+                        lead.reset();
+                        if (lead === form) lead.classList.add('is-sent');
+                        status.textContent = lead === form ? 'Спасибо! Заявка отправлена — свяжусь с вами в ближайшее время.' : 'Спасибо! Заявка принята.';
+                    } catch (error) {
+                        status.textContent = 'Не удалось отправить заявку. Проверьте данные и попробуйте ещё раз.';
+                    } finally { submit.disabled = false; }
+                });
+            }
+            const phone = form.elements.phone;
             function formatPhone() {
-                if (!mobile.matches) return;
                 const old = phone.value, pos = phone.selectionStart ?? old.length;
                 const tail = old.slice(pos).replace(/\D/g, '').length;
                 let digits = old.replace(/\D/g, '');
@@ -6305,15 +6650,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 phone.setCustomValidity(digits && digits.length < 10 ? 'Введите 10 цифр после +7' : '');
             }
-            function phoneMode() {
-                if (mobile.matches) { phone.inputMode = 'numeric'; formatPhone(); }
-                else { phone.removeAttribute('inputmode'); phone.setCustomValidity(''); }
-            }
             phone.addEventListener('input', formatPhone);
-            mobile.addEventListener('change', phoneMode);
-            phoneMode();
-            placeNote();
-            mobile.addEventListener('change', placeNote);
+            formatPhone();
         })();
     </script>
 <div class="modal-overlay" id="priceModal" aria-hidden="true">
@@ -6511,5 +6849,59 @@ document.addEventListener('DOMContentLoaded', () => {
    if(text)text.textContent=atob(text.dataset.contactText);
    else if(link.target==='_blank')window.open(url,'_blank','noopener');
  },true);
+</script>
+<script>
+(() => {
+    const grid = document.querySelector('#tech .tech-grid');
+    const cards = [...grid.children];
+    const mobile = matchMedia('(max-width: 700px)');
+    let cleanup;
+    function sync() {
+        if (!mobile.matches) { cleanup?.(); return; }
+        const runs = cards.map(card => {
+            const pin = document.createElement('div'), run = document.createElement('div');
+            pin.className = 'tech-pin'; run.className = 'tech-run';
+            card.before(pin, run); pin.append(card); return run;
+        });
+        const held = cards.map(() => 0), closed = cards.map(c => c.offsetHeight);
+        let watchers = [];
+        function layout() {
+            watchers.forEach(w => w.disconnect()); watchers = [];
+            const sizes = cards.map(c => c.getBoundingClientRect().height);
+            grid.style.setProperty('--tech-exit', Math.max(...sizes) + 'px');
+            cards.forEach((c,i) => { if (!c.querySelector('details').open) closed[i] = sizes[i]; });
+            const top = Math.max(0, (innerHeight - Math.max(...closed)) / 2);
+            grid.style.setProperty('--tech-top', top + 'px');
+            cards.forEach((c,i) => {
+                const size = Math.max(held[i], sizes[i]);
+                runs[i].style.setProperty('--tech-size', size + 'px');
+                // A tall open card must travel far enough for its last line to be read.
+                c.parentElement.style.top = Math.min(top, innerHeight - sizes[i] - 12) + 'px';
+                if (!runs[i+1]) return;
+                const edge = Math.min(innerHeight, top + size);
+                const w = new IntersectionObserver(([entry]) => {
+                    const covered = entry.boundingClientRect.top < edge;
+                    if (covered && !c.inert && c.querySelector('details').open) {
+                        held[i] = size; c.querySelector('details').open = false;
+                    }
+                    c.inert = covered;
+                }, {rootMargin: `0px 0px ${edge-innerHeight}px 0px`});
+                w.observe(runs[i+1]); watchers.push(w);
+            });
+        }
+        const resized = new ResizeObserver(layout);
+        function toggle(e) { if (e.target.open) held[cards.indexOf(e.target.closest('.tech-card'))] = 0; }
+        grid.addEventListener('toggle', toggle, true);
+        cards.forEach(c => resized.observe(c)); window.addEventListener('resize', layout); layout();
+        cleanup = () => {
+            resized.disconnect(); watchers.forEach(w => w.disconnect());
+            window.removeEventListener('resize', layout); grid.removeEventListener('toggle', toggle, true);
+            grid.style.removeProperty('--tech-top'); grid.style.removeProperty('--tech-exit');
+            cards.forEach((c,i) => { c.inert = false; c.parentElement.replaceWith(c); runs[i].remove(); });
+        };
+    }
+    mobile.addEventListener('change', sync);
+    sync();
+})();
 </script></body>
 </html>
